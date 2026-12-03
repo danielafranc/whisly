@@ -9,6 +9,16 @@ function safeNext(next: string | null) {
   return next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
 }
 
+// Supabase devuelve 429 en dos casos distintos: el cooldown por mail ("only request
+// this after N seconds") y el límite de mails por hora del proyecto (con el SMTP
+// por defecto son poquísimos). Antes los dos decían "esperá un minuto".
+function otpErrorMessage(error: { status?: number; message: string }) {
+  if (error.status !== 429) return "No pudimos enviar el código. Revisá el mail.";
+  const seconds = error.message.match(/after (\d+) seconds?/)?.[1];
+  if (seconds) return `Ya te mandamos un código. Podés pedir otro en ${seconds} segundos.`;
+  return "Se alcanzó el límite de mails por hora. Probá de nuevo más tarde.";
+}
+
 export function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
@@ -34,11 +44,7 @@ export function LoginForm() {
     });
     setLoading(false);
     if (error) {
-      setError(
-        error.status === 429
-          ? "Pediste muchos códigos seguidos. Esperá un minuto."
-          : "No pudimos enviar el código. Revisá el mail.",
-      );
+      setError(otpErrorMessage(error));
       return;
     }
     setStep("code");
