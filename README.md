@@ -15,6 +15,15 @@ Wishlists de cualquier tienda, compartibles con un link. Cada persona entra, eli
 | **Throne** | Link de perfil para la bio, colecciones por tema, pensado para Instagram/TikTok | `/u/usuario` lista las listas públicas; imagen 1080×1920 para historias |
 | **Listful / Amazon Lists** | Varias listas por ocasión, notas (talle, color), prioridad | `occasion`, `event_date`, `notes`, `priority` (1-3) |
 
+## Diseño: "Coquette glass"
+
+Estructura de iOS 26 con una estética femenina:
+
+- **De iOS:** títulos grandes que se achican al scrollear, botones de vidrio flotantes, tab bar en cápsula flotante con una "isla" circular para la acción principal (+), sheets que suben desde abajo (se cierran deslizando, con la X o tocando afuera), listas agrupadas tipo Ajustes, controles segmentados, SF Pro en dispositivos Apple. El vidrio (blur) se usa solo en la navegación, nunca en el contenido, como pide Apple.
+- **Femenino:** fondo blush con brillo rosa y lila, rosa como único acento fuerte (contraste AA con texto blanco), lila y manteca de apoyo, esquinas de 22px, botones en cápsula con rebote al tocar, serif suave (Fraunces con eje SOFT, en itálica) solo para momentos de marca, y un moño como logo.
+- **Se instala como app:** manifest + ícono; en iPhone, Compartir → "Agregar a inicio" abre sin barra del navegador.
+- Todos los tokens están en `src/app/globals.css` (`@theme`).
+
 ## Funcionalidades del MVP
 
 - **Login sin contraseña**: código de 6 dígitos por mail (o link mágico). El código es más cómodo cuando se abre desde el navegador interno de Instagram.
@@ -25,12 +34,13 @@ Wishlists de cualquier tienda, compartibles con un link. Cada persona entra, eli
   - `private`: solo la dueña
 - **Agregar productos pegando el link**: trae nombre, foto, precio, moneda y tienda. Si la tienda bloquea (Amazon suele hacerlo) saca el nombre de la URL y deja completar a mano. También se puede agregar sin link.
 - **Compartir**: copiar link, hoja nativa del celular, WhatsApp, **imagen para historias de Instagram** (se descarga o se comparte directo y el link queda copiado para el sticker "Enlace"), link de perfil para la bio, y **vista previa linda** (imagen Open Graph) cuando se pega el link en WhatsApp/iMessage.
+- **Pestañas Regalos y Perfil**: Regalos muestra lo que reservaste para otras personas (si reservaste logueada); Perfil permite editar nombre y bio y copiar el link para la bio.
 - **Reservas sorpresa**: "Lo regalo yo" pide solo el nombre. Se puede deshacer desde el mismo navegador (token en `localStorage`) o desde la cuenta si quien regala está logueada.
 
 ## Puesta en marcha
 
 1. Crear un proyecto en [supabase.com](https://supabase.com).
-2. **SQL Editor** → pegar y correr `supabase/migrations/0001_init.sql`.
+2. **SQL Editor** → pegar y correr, en orden, `supabase/migrations/0001_init.sql` y `0002_my_reservations.sql`.
    (O con la CLI: `supabase link` + `supabase db push`.)
 3. **Authentication → Providers → Email**: habilitado.
 4. **Authentication → Email Templates → Magic Link**: agregar el código al mail, por ejemplo:
@@ -55,7 +65,7 @@ Wishlists de cualquier tienda, compartibles con un link. Cada persona entra, eli
 | `npm run dev` | Desarrollo |
 | `npm run build` | Build de producción |
 | `npm test` | Tests del scraper y de la protección anti-SSRF (Vitest) |
-| `npm run test:db` | Corre la migración en un Postgres real embebido (PGlite) y prueba 23 reglas de RLS/reservas |
+| `npm run test:db` | Corre la migración en un Postgres real embebido (PGlite) y prueba 26 reglas de RLS/reservas |
 | `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
 
 ## Estructura
