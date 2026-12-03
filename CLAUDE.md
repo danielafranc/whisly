@@ -83,9 +83,13 @@ Tokens live in `@theme` in `src/app/globals.css`. Reuse utilities; don't hardcod
 - Product images use plain `<img>` (any store domain), not `next/image`.
 - Validate every Server Action input with Zod. Errors are returned as `{ error }`, success as `{ ok: true }`.
 
+## Code style (from Daniela)
+- **Few, short comments.** Only comment the non-obvious *why* (a Next/Supabase quirk, a security reason). Never narrate what the code does, never write multi-line explanations or history ("antes esto hacía..."). One line is the default; if it needs a paragraph, it belongs in the commit message.
+- **One component per file.** Route-specific components live next to their route (e.g. `dashboard/lists/[id]/share-sheet.tsx`); reusable ones go in `src/components/`. Keep following this split.
+
 ## Setup status
-- Not yet connected to a real Supabase project. Steps are in README.md (run both migrations, add `{{ .Token }}` to the Magic Link email template, set URL config, fill `.env.local`).
-- Only tested against a mocked Supabase API plus PGlite for SQL.
+- `.env.local` points to a real Supabase project. `0001_init.sql` is applied; `0002_my_reservations.sql` still needs to be run.
+- Default Supabase SMTP is still in use, so login codes hit the hourly email limit quickly. Custom SMTP (e.g. Resend), the `{{ .Token }}` Magic Link template and URL config are pending (see README.md).
 
 ## Known limitations / roadmap
 - Owner could see reservations by opening her list in incognito (same as Elfster/Giftful). Possible option: hide reservations from everyone.
