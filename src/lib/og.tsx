@@ -7,17 +7,16 @@ import { safeFetch } from "./safe-fetch";
 import { APP_NAME, env } from "./env";
 import type { SharedWishlist } from "./types";
 
+/* Paleta "Pearl glass" (ver globals.css) */
 const C = {
-  blush: "#fff5f8",
-  roseSoft: "#ffe1ec",
-  rose: "#cc3369",
-  lilacSoft: "#f1ebff",
-  butter: "#fff1bf",
-  ink: "#2a1720",
-  inkSoft: "#7d6470",
-  sep: "#f0dce4",
+  pearl: "#f4f2f7",
+  tile: "#ece8f4",
+  ink: "#18161d",
+  inkSoft: "#625d6c",
 };
-const BG = "linear-gradient(160deg, #ffd6e6 0%, #fff5f8 45%, #ece2ff 100%)";
+const BG = "linear-gradient(160deg, #e2daf7 0%, #f4f2f7 48%, #f8dce6 100%)";
+const ORB = "radial-gradient(circle at 30% 25%, #ffc9da 0%, #ee8db0 40%, #d4618c 85%)";
+const AVATAR = "linear-gradient(135deg, #e6defa 0%, #f9e2eb 100%)";
 
 async function loadFonts() {
   const dir = join(process.cwd(), "assets/fonts");
@@ -70,12 +69,23 @@ export async function loadListForImage(shareId: string) {
   return { list, images };
 }
 
-function Bow({ size, color = C.rose }: { size: number; color?: string }) {
+/** Moño de trazo fino (misma marca que la app). */
+function Bow({ size, color = C.ink }: { size: number; color?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48">
-      <path d="M24 21c-4-6-14-11-17-7.5S9 27 24 24.5C39 27 44 17 41 13.5S28 15 24 21z" fill={color} />
-      <path d="M22 25l-7 15 5-1.5 2.5 3.5L25 27zM26 25l7 15-5-1.5-2.5 3.5L23 27z" fill={color} />
-      <ellipse cx="24" cy="22.5" rx="4" ry="3.6" fill={color} />
+    <svg
+      width={size}
+      height={(size * 28) / 40}
+      viewBox="0 0 40 28"
+      fill="none"
+      stroke={color}
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M20 11C16 5 6 1 4 5s2 11 16 6z" />
+      <path d="M20 11c4-6 14-10 16-6s-2 11-16 6z" />
+      <circle cx="20" cy="11" r="2.4" />
+      <path d="M18.5 13 13 25M21.5 13 27 25" />
     </svg>
   );
 }
@@ -87,8 +97,8 @@ function Tile({ src, size }: { src: string | null; size: number }) {
         width: size,
         height: size,
         borderRadius: size * 0.16,
-        background: "white",
-        boxShadow: "0 18px 40px -22px rgba(122,40,78,0.55)",
+        background: src ? "white" : C.tile,
+        boxShadow: "0 18px 40px -22px rgba(52,40,80,0.35)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -99,7 +109,7 @@ function Tile({ src, size }: { src: string | null; size: number }) {
         // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
         <img src={src} width={size * 0.86} height={size * 0.86} style={{ objectFit: "contain" }} />
       ) : (
-        <Bow size={size * 0.38} color="#f3b6cc" />
+        <Bow size={size * 0.42} color="#c9bfd6" />
       )}
     </div>
   );
@@ -133,14 +143,14 @@ export async function renderOgImage(shareId: string) {
             <Bow size={52} />
             <span style={{ ...titleStyle }}>{APP_NAME}</span>
           </div>
-          <div style={{ display: "flex", marginTop: 60, fontSize: 30, color: C.rose, fontWeight: 700 }}>
+          <div style={{ display: "flex", marginTop: 60, fontSize: 30, color: C.inkSoft, fontWeight: 700 }}>
             La wishlist de {owner}
           </div>
           <div style={{ ...titleStyle, marginTop: 10, fontSize: title.length > 26 ? 66 : 84, lineHeight: 1.02, letterSpacing: -2 }}>
             {title}
           </div>
           <div style={{ display: "flex", marginTop: "auto", alignItems: "center", gap: 12, fontSize: 26, color: C.inkSoft }}>
-            <span style={{ display: "flex", background: "white", borderRadius: 999, padding: "8px 20px", color: C.rose, fontWeight: 700 }}>
+            <span style={{ display: "flex", background: C.ink, borderRadius: 999, padding: "8px 20px", color: "white", fontWeight: 700 }}>
               {count === 1 ? "1 deseo" : `${count} deseos`}
             </span>
             {host()}
@@ -186,8 +196,8 @@ export async function renderStoryImage(shareId: string) {
           color: C.ink,
         }}
       >
-        <div style={{ display: "flex", padding: 6, borderRadius: 999, background: "linear-gradient(45deg, #ff8fb8, #cc3369, #b9a3f5)" }}>
-          <div style={{ display: "flex", padding: 6, borderRadius: 999, background: C.blush }}>
+        <div style={{ display: "flex", padding: 6, borderRadius: 999, backgroundImage: ORB }}>
+          <div style={{ display: "flex", padding: 6, borderRadius: 999, background: C.pearl }}>
             <div
               style={{
                 width: 150,
@@ -196,8 +206,8 @@ export async function renderStoryImage(shareId: string) {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                background: C.roseSoft,
-                color: C.rose,
+                backgroundImage: AVATAR,
+                color: C.ink,
                 fontSize: 56,
                 fontWeight: 700,
               }}
@@ -206,7 +216,7 @@ export async function renderStoryImage(shareId: string) {
             </div>
           </div>
         </div>
-        <div style={{ display: "flex", marginTop: 22, fontSize: 38, fontWeight: 700, color: C.rose }}>@{list.owner.username}</div>
+        <div style={{ display: "flex", marginTop: 22, fontSize: 38, fontWeight: 700, color: C.inkSoft }}>@{list.owner.username}</div>
         <div
           style={{
             ...titleStyle,
@@ -241,7 +251,7 @@ export async function renderStoryImage(shareId: string) {
             background: "white",
             fontSize: 38,
             fontWeight: 700,
-            boxShadow: "0 20px 40px -24px rgba(122,40,78,0.5)",
+            boxShadow: "0 20px 40px -24px rgba(52,40,80,0.35)",
           }}
         >
           <Bow size={48} />

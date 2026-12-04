@@ -4,32 +4,42 @@
 @import "@fontsource-variable/inter";
 
 /*
- * Wishly · sistema visual "Coquette glass"
- * - Estructura y controles de iOS 26: títulos grandes, listas agrupadas,
- *   sheets desde abajo, tab bar flotante en cápsula de vidrio.
- * - Estética femenina: blush cálido, rosa como único acento fuerte, lila y
- *   manteca como apoyo, serif suave (Fraunces SOFT) solo para momentos de marca.
- * - El vidrio (blur) se usa SOLO en la capa de navegación, nunca en el contenido.
+ * Wishly · sistema visual "Pearl glass"
+ * - Estructura de iOS 26: títulos grandes, sheets flotantes, tab bar en cápsula.
+ * - Fondo perla con brillos suaves (lila, rubor, bruma), tinta casi negra.
+ * - El rosa aparece solo como "orbe" joya (botones activos y acentos).
+ * - Vidrio (glass) para navegación y tarjetas de resumen; el contenido va en `card`.
  */
 @theme {
-  --color-blush: #fff5f8;
-  --color-blush-deep: #fde8ef;
-  --color-rose: #cc3369;
-  --color-rose-deep: #a8244f;
-  --color-rose-soft: #ffe1ec;
-  --color-rose-mist: #fff0f5;
-  --color-lilac: #b9a3f5;
-  --color-lilac-soft: #f1ebff;
-  --color-butter: #fff1bf;
-  --color-mint: #1f7a52;
-  --color-mint-soft: #ddf5ea;
+  /* Superficies */
+  --color-pearl: #f4f2f7;
+  --color-fill: #efedf2;
+  --color-sep: #ece9f0;
+  --color-night: #1c1a21;
 
-  /* Equivalentes "label" de iOS, teñidos hacia ciruela */
-  --color-ink: #2a1720;
-  --color-ink-2: #7d6470;
-  --color-ink-3: #b49ea9;
-  --color-sep: #f0dce4;
-  --color-fill: #f8ebf0;
+  /* Brillos del fondo */
+  --color-glow-lilac: #e2daf7;
+  --color-glow-blush: #f8dce6;
+  --color-glow-haze: #e9e4f6;
+
+  /* Texto */
+  --color-ink: #18161d;
+  --color-ink-2: #625d6c;
+  --color-ink-3: #a9a4b2;
+
+  /* Orbe (único acento rosa) */
+  --color-orb-light: #ffc9da;
+  --color-orb: #ee8db0;
+  --color-orb-deep: #d4618c;
+
+  /* Estados */
+  --color-reserved: #e3f3ea;
+  --color-reserved-ink: #1f6b47;
+  --color-danger: #b42440;
+  --color-danger-soft: #fbecef;
+
+  /* Placeholder de productos sin foto */
+  --color-tile: #ece8f4;
 
   /* SF Pro en dispositivos Apple; Inter en el resto */
   --font-sans:
@@ -37,7 +47,6 @@
     system-ui, sans-serif;
   --font-serif: "Fraunces Variable", ui-serif, Georgia, serif;
 
-  --radius-card: 1.375rem;
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
 
@@ -79,7 +88,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   html {
-    background: var(--color-blush);
+    background: var(--color-pearl);
     color: var(--color-ink);
   }
   body {
@@ -87,10 +96,12 @@
     font-size: 17px;
     line-height: 1.35;
     -webkit-font-smoothing: antialiased;
-    /* Brillo pastel arriba, como un fondo de pantalla */
+    /* Fondo perla con tres brillos suaves */
     background:
-      radial-gradient(60rem 28rem at 10% -8rem, #ffd6e6 0%, transparent 60%),
-      radial-gradient(40rem 24rem at 100% -4rem, #ece2ff 0%, transparent 60%), var(--color-blush);
+      radial-gradient(420px 380px at 100% 0%, var(--color-glow-lilac) 0%, transparent 70%),
+      radial-gradient(400px 360px at 0% 22%, var(--color-glow-blush) 0%, transparent 70%),
+      radial-gradient(520px 420px at 50% 105%, var(--color-glow-haze) 0%, transparent 70%),
+      var(--color-pearl);
     background-repeat: no-repeat;
   }
   /* iOS hace zoom en inputs con letra < 16px: todos van a 17px */
@@ -100,7 +111,7 @@
     font-size: 17px;
   }
   ::selection {
-    background: var(--color-rose-soft);
+    background: var(--color-glow-blush);
   }
   @media (prefers-reduced-motion: reduce) {
     *,
@@ -115,57 +126,86 @@
 /* ---------- Tipografía ---------- */
 @utility large-title {
   font-size: 34px;
-  line-height: 1.12;
+  line-height: 41px;
   font-weight: 700;
   letter-spacing: -0.025em;
-}
-@utility title-2 {
-  font-size: 22px;
-  line-height: 1.2;
-  font-weight: 700;
-  letter-spacing: -0.02em;
 }
 @utility serif-soft {
   font-family: var(--font-serif);
   font-style: italic;
+  font-weight: 500;
   font-variation-settings:
     "SOFT" 100,
     "WONK" 1;
   letter-spacing: -0.02em;
 }
-@utility section-label {
-  padding-inline: 1rem;
-  margin-bottom: 0.375rem;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-ink-2);
-}
 
-/* ---------- Vidrio (solo navegación) ---------- */
+/* ---------- Superficies ---------- */
+/* Vidrio claro: navegación, login y tarjetas de resumen (hero) */
 @utility glass {
-  background: rgb(255 255 255 / 0.62);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgb(255 255 255 / 0.75);
+  background: rgb(255 255 255 / 0.55);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+  border: 1px solid rgb(255 255 255 / 0.85);
   box-shadow:
-    0 8px 32px -12px rgb(122 40 78 / 0.22),
-    inset 0 1px 0 rgb(255 255 255 / 0.9);
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 20px 50px rgb(52 40 80 / 0.1);
+}
+/* Vidrio oscuro: cápsula de la tab bar */
+@utility glass-night {
+  background: rgb(28 26 33 / 0.9);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  box-shadow: 0 16px 40px rgb(24 22 29 / 0.22);
+}
+/* Tarjeta de contenido (sin blur) */
+@utility card {
+  background: rgb(255 255 255 / 0.76);
+  border: 1px solid rgb(255 255 255 / 0.9);
+  box-shadow: 0 10px 30px rgb(52 40 80 / 0.06);
+}
+/* Sombra mínima de los elementos blancos sobre vidrio */
+@utility lift {
+  box-shadow: 0 1px 3px rgb(24 22 29 / 0.08);
 }
 
-/* ---------- Botones (cápsula, rebote al tocar) ---------- */
-@utility btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  min-height: 44px;
-  padding-inline: 1.25rem;
-  border-radius: 9999px;
-  font-size: 17px;
-  font-weight: 600;
-  white-space: nowrap;
+/* ---------- Degradados de marca ---------- */
+@utility bg-orb {
+  background: radial-gradient(
+    circle at 30% 25%,
+    var(--color-orb-light) 0%,
+    var(--color-orb) 40%,
+    var(--color-orb-deep) 85%
+  );
+}
+@utility bg-orb-decor {
+  background: radial-gradient(
+    circle at 34% 28%,
+    #ffffff 0%,
+    #ffe1eb 14%,
+    #f4b0c8 42%,
+    #e084a6 70%,
+    #c9668f 100%
+  );
+}
+
+/* Tonos pastel para avatares y productos sin foto (se eligen por hash) */
+@utility tone-lilac {
+  background: linear-gradient(135deg, #e6defa 0%, #f9e2eb 100%);
+}
+@utility tone-sky {
+  background: linear-gradient(135deg, #e3ecf5 0%, #ede6f8 100%);
+}
+@utility tone-peach {
+  background: linear-gradient(135deg, #fbe5d9 0%, #f6e1ec 100%);
+}
+@utility tone-blush {
+  background: linear-gradient(135deg, #f9e2eb 0%, #e6defa 100%);
+}
+
+/* ---------- Controles ---------- */
+/* Interacción común de todo lo tocable en forma de píldora */
+@utility pressable {
   transition:
     transform 260ms var(--ease-spring),
     background-color 150ms,
@@ -179,96 +219,31 @@
     cursor: not-allowed;
   }
 }
-@utility btn-primary {
-  @apply btn bg-rose text-white shadow-[0_8px_20px_-8px_rgb(204_51_105/0.6)] hover:bg-rose-deep;
-}
-@utility btn-tinted {
-  @apply btn bg-rose-soft text-rose-deep hover:bg-[#ffd3e3];
-}
-@utility btn-gray {
-  @apply btn bg-fill text-ink hover:bg-[#f3e1e8];
-}
-@utility btn-plain {
-  @apply btn min-h-0 px-0 font-normal text-rose hover:text-rose-deep;
-}
-@utility btn-lg {
-  min-height: 52px;
-  padding-inline: 1.75rem;
-}
-@utility icon-btn {
-  @apply btn min-h-0 h-11 w-11 p-0;
-}
-
-/* ---------- Campos (rellenos, sin borde, como iOS) ---------- */
-@utility field {
-  width: 100%;
-  min-height: 48px;
-  border-radius: 0.875rem;
-  background: var(--color-fill);
-  padding: 0.75rem 1rem;
-  font-size: 17px;
-  color: var(--color-ink);
-  outline: none;
-  transition: box-shadow 150ms;
-  &::placeholder {
-    color: var(--color-ink-3);
-  }
-  &:focus {
-    box-shadow:
-      0 0 0 2px var(--color-rose),
-      0 0 0 6px rgb(204 51 105 / 0.15);
-    background: white;
-  }
-}
-@utility field-label {
-  display: block;
-  margin: 0 0 0.375rem 0.25rem;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--color-ink-2);
-}
-
-/* ---------- Listas agrupadas (inset grouped) ---------- */
-@utility list-group {
-  overflow: hidden;
-  border-radius: var(--radius-card);
-  background: white;
-  box-shadow: 0 1px 2px rgb(122 40 78 / 0.04);
-  /* Separador con sangría entre filas, como UITableView */
-  & > * + * {
-    background-image: linear-gradient(var(--color-sep), var(--color-sep));
-    background-repeat: no-repeat;
-    background-position: 1rem 0;
-    background-size: calc(100% - 1rem) 1px;
-  }
-}
-@utility row {
-  position: relative;
+/* Campo en forma de píldora: ícono + input + acción opcional */
+@utility pill-field {
   display: flex;
   align-items: center;
-  gap: 0.875rem;
-  min-height: 52px;
-  padding: 0.625rem 1rem;
-}
-@utility row-tap {
-  @apply row w-full text-left transition-colors active:bg-fill;
-}
-@utility card {
-  border-radius: var(--radius-card);
-  background: white;
-  box-shadow:
-    0 1px 2px rgb(122 40 78 / 0.04),
-    0 12px 32px -20px rgb(122 40 78 / 0.25);
-}
-@utility chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
+  gap: 12px;
+  height: 56px;
+  padding-inline: 6px;
   border-radius: 9999px;
-  padding: 0.1875rem 0.625rem;
-  font-size: 13px;
-  font-weight: 600;
+  transition: box-shadow 150ms;
+  &:focus-within {
+    box-shadow: 0 0 0 2px var(--color-ink);
+  }
 }
+@utility bare-input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  outline: none;
+  &::placeholder {
+    color: #7a7584;
+  }
+}
+
 @utility skeleton {
-  @apply animate-pulse rounded-2xl bg-blush-deep;
+  @apply animate-pulse rounded-3xl bg-white/60;
 }
