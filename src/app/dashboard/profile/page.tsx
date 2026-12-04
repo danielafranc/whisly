@@ -1,47 +1,58 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Avatar } from "@/components/avatar";
-import { NavBar } from "@/components/nav-bar";
+import { DecorOrb } from "@/components/brand/decor-orb";
+import { getMyGifts } from "@/features/gifts/data/my-gifts";
+import { ProfileHeader } from "@/features/profile/components/profile-header";
+import { ProfileLinkCard } from "@/features/profile/components/profile-link-card";
+import { SettingsList } from "@/features/profile/components/settings-list";
+import { StatCard } from "@/features/profile/components/stat-card";
+import { countMyWishes } from "@/features/wishes/data/my-wishes";
 import { requireProfile } from "@/lib/auth";
-import { env } from "@/lib/env";
-import { ProfileActions } from "./profile-actions";
+import { pluralize } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Perfil" };
 
 async function Profile() {
-  const { supabase, profile, user } = await requireProfile();
-  const { count } = await supabase
-    .from("wishlists")
-    .select("id", { count: "exact", head: true })
-    .eq("owner_id", profile.id);
+  const { supabase, profile } = await requireProfile();
+  const [wishes, gifts] = await Promise.all([countMyWishes(supabase, profile.id), getMyGifts(supabase)]);
 
   return (
     <>
-      <NavBar title="Perfil" />
-      <div className="mt-4 flex flex-col items-center text-center">
-        <Avatar name={profile.display_name} size={96} />
-        <h1 className="title-2 mt-3">{profile.display_name}</h1>
-        <p className="text-ink-2">@{profile.username}</p>
-        {profile.bio && <p className="mt-2 max-w-xs">{profile.bio}</p>}
-        <p className="mt-2 text-[15px] text-ink-2">{count === 1 ? "1 lista" : `${count ?? 0} listas`}</p>
+      <ProfileHeader displayName={profile.display_name} username={profile.username} />
+      <div className="relative mt-6 flex flex-col gap-4">
+        <ProfileLinkCard
+          username={profile.username}
+          displayName={profile.display_name}
+          shareId={wishes.wishlist?.share_id ?? null}
+        />
+        <div className="grid grid-cols-2 gap-2.5">
+          <StatCard value={wishes.count} label={pluralize(wishes.count, "deseo")} />
+          <StatCard value={gifts.length} label={pluralize(gifts.length, "regalo")} />
+        </div>
+        <SettingsList displayName={profile.display_name} />
       </div>
-      <ProfileActions profile={profile} email={user.email ?? ""} fallbackOrigin={env.siteUrl} />
     </>
+  );
+}
+
+function ProfileSkeleton() {
+  return (
+    <div aria-hidden className="flex flex-col items-center gap-3">
+      <div className="skeleton size-[104px] rounded-full" />
+      <div className="skeleton h-8 w-40" />
+      <div className="skeleton mt-6 h-[148px] w-full rounded-[32px]" />
+      <div className="skeleton h-[180px] w-full rounded-[26px]" />
+    </div>
   );
 }
 
 export default function ProfilePage() {
   return (
-    <Suspense
-      fallback={
-        <div className="flex flex-col items-center gap-3 pt-20">
-          <div className="skeleton h-24 w-24 rounded-full" />
-          <div className="skeleton h-6 w-40" />
-          <div className="skeleton mt-6 h-40 w-full" />
-        </div>
-      }
-    >
-      <Profile />
-    </Suspense>
+    <>
+      <DecorOrb className="top-[296px] -left-7.5 size-[150px]" />
+      <Suspense fallback={<ProfileSkeleton />}>
+        <Profile />
+      </Suspense>
+    </>
   );
 }

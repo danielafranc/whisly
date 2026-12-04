@@ -5,8 +5,8 @@ Context for Claude Code. Read this before making changes. `AGENTS.md` (from crea
 ## Product
 Wishly (placeholder name, change in `src/lib/env.ts` → `APP_NAME`) is a universal wishlist app, mobile-first, UI in Argentine Spanish (voseo: "pegá", "compartila").
 - A person signs in, picks a display name and a unique `@username` (their ID, used in `/u/username`).
-- They create wishlists and add products by pasting a link from any store (Amazon, Mercado Libre, Zara...). The server scrapes title/image/price.
-- They share the list via link, WhatsApp, Instagram story image, or their profile link in the bio.
+- **One list per person** ("Mis deseos"). Users never create or pick lists. They add wishes by pasting a link from any store (Amazon, Mercado Libre, Zara...). The server scrapes title/image/price.
+- They share their list via `/u/username` (native share sheet / copy link), or an Instagram story image.
 - Guests reserve items ("Lo regalo yo") without an account. **The owner never sees reservations** (surprise is preserved).
 - Inspired by Giftful (universal list, reserve without account), Elfster (hidden reservations, quantities), Throne (profile link for bio).
 
@@ -24,7 +24,7 @@ npm run dev          # local dev (needs .env.local, see .env.example)
 npm run build
 npm run lint
 npm run typecheck    # run `npx next typegen` first if PageProps/LayoutProps types are missing
-npm test             # Vitest: scraper parsing + anti-SSRF
+npm test             # Vitest: scraper parsing, anti-SSRF, and the pure logic in src/**/__tests__
 npm run test:db      # runs all migrations in PGlite (real Postgres in WASM) + 26 RLS/RPC checks
 ```
 Always run lint, typecheck, `npm test` and `npm run test:db` after changes to the respective areas.
@@ -40,14 +40,33 @@ src/lib/scrape.ts                          parseProductHtml (pure, tested) + scr
 src/lib/safe-fetch.ts                      SSRF-safe fetch (blocks private IPs, validates redirects, timeout, size cap)
 src/lib/og.tsx                             OG image (1200x630) and Instagram story image (1080x1920) via next/og
 src/lib/brand-icon.tsx                     app icon (icon.tsx / apple-icon.tsx), manifest.ts → installable PWA
-src/app/actions.ts                         all Server Actions (profile, lists, items)
-src/app/login, onboarding                  auth + choose @username
-src/app/dashboard/                         logged-in app shell with floating TabBar
-  page.tsx (Listas), gifts/ (Regalos), profile/ (Perfil), lists/[id]/ (editor with sheets)
-src/app/l/[shareId]/                       public shared list (+ opengraph-image.tsx, story/route.ts)
-src/app/u/[username]/                      public profile
-src/components/                            Sheet, NavBar, TabBar, Avatar, ListCover, PublicHeader, icons, logo
+src/lib/{auth,cn,format,validation}.ts     requireUser/requireProfile, class joiner, formatters, shared Zod helpers
+
+src/app/                                   routes only: thin pages that compose feature components
+  login, onboarding                        auth + choose @username
+  dashboard/layout.tsx                     app shell: AddWishProvider + TabBar (+ island) + AddWishSheet
+  dashboard/page.tsx (Mis deseos), gifts/ (Regalos), profile/ (Perfil)
+  l/[shareId]/                             shared list by share id (+ opengraph-image.tsx, story/route.ts)
+  u/[username]/                            shared list by username (the link people share) (+ opengraph-image.tsx)
+
+src/components/                            generic, domain-free building blocks
+  ui/                                      pill/ (PillButton, PillLink), sheet/ (Sheet + hooks), PillField,
+                                           TextAreaField, IconButton, IconChip, Orb, Avatar, ProductImage, icons
+  brand/                                   BowMark, Wordmark, GiftBox (login illustration), DecorOrb
+  navigation/                              TabBar, TabBarLink, tabs.ts
+  layout/                                  ScreenHeader
+
+src/features/<domain>/                     one folder per domain:
+  actions.ts ("use server"), schema.ts (Zod), types.ts,
+  data/ (server-only reads), lib/ (pure, tested), hooks/, components/
+  wishes        own list: grid, add/edit sheets, wish form, default-list logic
+  shared-list   guest view of a list + reservation flow
+  sharing       ShareButton, StoryButton, LinkPill, URL helpers
+  profile       Perfil tab + createProfile/updateProfile/signOut
+  gifts         Regalos tab (my reservations grouped by person)
+  auth, onboarding, landing
 ```
+Rules: a component has one job; anything stateful lives in a hook; pure logic goes in `lib/` with a test next to it in `__tests__/`; files in `data/` start with `import "server-only"`; `"use server"` files export only async functions (so schemas live in `schema.ts`).
 
 ## Data model and security (do not weaken)
 - `profiles` (1:1 auth.users, `username` unique, regex `^[a-z0-9_.]{3,30}$`), `wishlists` (`share_id` 12 hex chars, `visibility`: private | unlisted | public), `items`, `reservations`.
@@ -58,30 +77,42 @@ src/components/                            Sheet, NavBar, TabBar, Avatar, ListCo
 - All security-definer functions use `set search_path = ''` and explicit grants.
 - `/api/metadata` requires auth (otherwise it is an open proxy). Any server-side fetch of user-supplied URLs must go through `safeFetch`.
 
+## Single list (app-level, no DB change)
+- The schema still allows many wishlists per owner. The app uses one "default" list: `features/wishes/data/default-wishlist.ts`.
+- Created as `{ title: "Mis deseos", visibility: "public" }` at onboarding (`createProfile`) and lazily on the first `addWish`. Reads never create it.
+- Default = oldest `public` list, else oldest list (`pickDefaultWishlist`, tested). Accounts from before the redesign keep working.
+- It must be `public` so `/u/username` can show it through RLS. `/l/[shareId]` still works and renders the same view.
+
 ## Next.js 16 gotchas (learned the hard way)
 - Cache Components: any page reading cookies/params must render that part inside `<Suspense>`. Pattern used everywhere: sync page component → `<Suspense fallback={skeleton}>` → async inner component.
 - `src/lib/supabase/server.ts` calls `await io()` (from `next/cache`) after `cookies()`, because supabase-js reads `Date.now()` and Next errors otherwise. Keep it.
-- Components using `usePathname`/`useSearchParams` (TabBar, NewListSheet) must also be inside Suspense.
+- Components using `usePathname`/`useSearchParams` (TabBar, AddWishSheet) must also be inside Suspense.
 - Mutations: Server Actions + `refresh()` from `next/cache`. "Close the sheet on success" is done inside the `useActionState` callback, not in a `useEffect` (lint rule `react-hooks/set-state-in-effect`).
 - `notFound()` inside a streamed Suspense boundary returns HTTP 200 with the not-found UI (known PPR behavior).
 - Bundled Next docs live in `node_modules/next/dist/docs/` — check them before assuming APIs from older versions.
 
-## Design system: "Coquette glass" (iOS 26 structure + feminine aesthetic)
-Tokens live in `@theme` in `src/app/globals.css`. Reuse utilities; don't hardcode new colors.
-- Colors: `blush` (bg), `rose` (only strong accent, AA with white text), `rose-soft`, `lilac`/`lilac-soft`, `butter`, `mint` (reserved state), `ink`/`ink-2`/`ink-3` (labels), `sep`, `fill`.
-- iOS patterns: large title (`large-title`) that collapses into NavBar small title on scroll; glass circular nav buttons; floating capsule TabBar (Listas / Regalos / Perfil) + separate circular "+" island; bottom `Sheet` for every create/edit/share flow (X top-left, swipe down, Escape, tap outside); inset grouped lists (`list-group` + `row` / `row-tap`); segmented controls; pill buttons (`btn-primary`, `btn-tinted`, `btn-gray`, `btn-plain`, `btn-lg`, `icon-btn`).
-- Glass (`glass` utility, backdrop blur) is ONLY for navigation layers, never content (Apple HIG).
-- Inputs are 17px minimum (prevents iOS zoom on focus). Use `field` / `field-label` or inline inputs inside `row`.
-- Serif (`serif-soft`) only for brand moments: logo, hero, public list titles, empty states. Everything else is SF/Inter.
-- The grouped-list utility is named `list-group`, NOT `group`. A custom `group` utility clashes with Tailwind's built-in `group` variant.
-- Logo is a bow (`Bow` in `src/components/logo.tsx`). No emojis in the UI.
+## Design system: "Pearl glass" (iOS look, soft gradients, little pink)
+Tokens live in `@theme` in `src/app/globals.css`. Reuse tokens and utilities; don't hardcode new colors.
+- Colors: `pearl` (background, with lilac/blush/haze glows on `body`), `night` (dark surfaces: tab bar, primary pill, "+" island), `ink`/`ink-2`/`ink-3` (text), `fill`, `sep`, `tile` (image placeholders), `orb`/`orb-light`/`orb-deep` (the only pink: the orb gradient), `reserved`/`reserved-ink`, `danger`/`danger-soft`.
+- Utilities: `large-title`, `serif-soft`, `glass` (light frosted card), `glass-night` (tab bar), `card`, `lift`, `bg-orb`, `bg-orb-decor`, `tone-{lilac,sky,peach,blush}` (pastel fills picked by `toneFor(seed)`), `pressable` (tap bounce), `pill-field`, `bare-input`, `skeleton`.
+- Pink is an accent, never a surface: it shows up only as the orb (inside pills, active tab, avatar ring, decor).
+- Building blocks: `PillButton`/`PillLink` (variants dark | light | outline | glass, optional orb at start or end), `PillField`, `TextAreaField`, `IconButton` (needs `label`), `Sheet` (floating inset panel, X button, swipe down, Escape, tap outside). Every add/edit/reserve flow is a `Sheet`.
+- Glass is for navigation and summary cards (hero, profile link card), never for list content.
+- No secondary/explanatory text in screens: titles and actions only.
+- Inputs are 17px minimum (prevents iOS zoom on focus).
+- Serif (`serif-soft`) only for brand moments: wordmark, empty states, the shared list title. Everything else is SF/Inter.
+- Logo is a stroke bow (`BowMark`). No emojis in the UI.
 - Light mode only for now.
-- TabBar "+" dispatches window events: `wishly:add-item` inside a list, `wishly:new-list` on /dashboard.
+- Tab bar: dark glass capsule (Mis deseos / Regalos / Perfil) + a separate "+" island. The island opens the add sheet through `AddWishProvider`/`useAddWish()` (React context, no window events). Adding from another tab navigates back to /dashboard.
 
 ## Conventions
 - UI copy in Argentine Spanish with voseo. Code comments in Spanish (existing style), identifiers in English.
 - Product images use plain `<img>` (any store domain), not `next/image`.
 - Validate every Server Action input with Zod. Errors are returned as `{ error }`, success as `{ ok: true }`.
+- Class names: `cn()` from `src/lib/cn.ts` (simple truthy join, no tailwind-merge). Variant styles keep explicit lookup tables so classes never conflict.
+
+## Not exposed in the UI after the redesign (columns still exist)
+Priority, quantity, occasion, event date, list visibility and bio. Deleted routes: `/dashboard/lists/[id]`.
 
 ## Setup status
 - Not yet connected to a real Supabase project. Steps are in README.md (run both migrations, add `{{ .Token }}` to the Magic Link email template, set URL config, fill `.env.local`).

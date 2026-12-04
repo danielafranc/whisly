@@ -12,15 +12,18 @@ Wishlists de cualquier tienda, compartibles con un link. Cada persona entra, eli
 |---|---|---|
 | **Giftful** | Wishlist universal (cualquier tienda), pegar un link y que se autocompleten los datos, reservas privadas sin cuenta | `/api/metadata` lee JSON-LD / Open Graph; quien regala reserva sin crear cuenta |
 | **Elfster** | "Marcar como comprado" visible para otros invitados pero **oculto para la dueña**; cantidades | La RPC `get_shared_wishlist` devuelve `reserved_quantity = null` a la dueña; campo `quantity` |
-| **Throne** | Link de perfil para la bio, colecciones por tema, pensado para Instagram/TikTok | `/u/usuario` lista las listas públicas; imagen 1080×1920 para historias |
-| **Listful / Amazon Lists** | Varias listas por ocasión, notas (talle, color), prioridad | `occasion`, `event_date`, `notes`, `priority` (1-3) |
+| **Throne** | Link de perfil para la bio, pensado para Instagram/TikTok | `/u/usuario` muestra tu lista; imagen 1080×1920 para historias |
+| **Listful / Amazon Lists** | Notas por producto (talle, color) | "Detalles" en cada deseo (`notes`). Las columnas de ocasión, fecha y prioridad siguen en la base pero la app no las muestra |
 
-## Diseño: "Coquette glass"
+## Diseño: "Pearl glass"
 
-Estructura de iOS 26 con una estética femenina:
+Estilo iOS, limpio y con poco rosa:
 
-- **De iOS:** títulos grandes que se achican al scrollear, botones de vidrio flotantes, tab bar en cápsula flotante con una "isla" circular para la acción principal (+), sheets que suben desde abajo (se cierran deslizando, con la X o tocando afuera), listas agrupadas tipo Ajustes, controles segmentados, SF Pro en dispositivos Apple. El vidrio (blur) se usa solo en la navegación, nunca en el contenido, como pide Apple.
-- **Femenino:** fondo blush con brillo rosa y lila, rosa como único acento fuerte (contraste AA con texto blanco), lila y manteca de apoyo, esquinas de 22px, botones en cápsula con rebote al tocar, serif suave (Fraunces con eje SOFT, en itálica) solo para momentos de marca, y un moño como logo.
+- **Base:** fondo perla con brillos suaves lila y rosado, tarjetas blancas, vidrio esmerilado en la navegación y en las tarjetas de resumen, títulos grandes, SF Pro en dispositivos Apple (Inter en el resto).
+- **Acento:** el rosa aparece solo como "orbe" con degradé (dentro de los botones, la pestaña activa, el borde del avatar). Los botones principales son cápsulas oscuras.
+- **Navegación:** tab bar oscura en cápsula (Mis deseos / Regalos / Perfil) más una "isla" con el +. Agregar, editar y reservar se hacen en sheets flotantes (se cierran deslizando, con la X, con Escape o tocando afuera).
+- **Sin textos secundarios:** cada pantalla muestra títulos y acciones, nada más.
+- **Marca:** moño de línea como logo, serif suave (Fraunces) solo en momentos de marca, y una caja de regalo ilustrada en el login.
 - **Se instala como app:** manifest + ícono; en iPhone, Compartir → "Agregar a inicio" abre sin barra del navegador.
 - Todos los tokens están en `src/app/globals.css` (`@theme`).
 
@@ -28,13 +31,10 @@ Estructura de iOS 26 con una estética femenina:
 
 - **Login sin contraseña**: código de 6 dígitos por mail (o link mágico). El código es más cómodo cuando se abre desde el navegador interno de Instagram.
 - **Onboarding**: nombre + `@usuario` único, con sugerencia automática y chequeo de disponibilidad en vivo.
-- **Listas**: varias por persona, con ocasión, fecha, mensaje para invitados y visibilidad:
-  - `unlisted` (default): solo con el link
-  - `public`: además aparece en `/u/usuario`
-  - `private`: solo la dueña
-- **Agregar productos pegando el link**: trae nombre, foto, precio, moneda y tienda. Si la tienda bloquea (Amazon suele hacerlo) saca el nombre de la URL y deja completar a mano. También se puede agregar sin link.
-- **Compartir**: copiar link, hoja nativa del celular, WhatsApp, **imagen para historias de Instagram** (se descarga o se comparte directo y el link queda copiado para el sticker "Enlace"), link de perfil para la bio, y **vista previa linda** (imagen Open Graph) cuando se pega el link en WhatsApp/iMessage.
-- **Pestañas Regalos y Perfil**: Regalos muestra lo que reservaste para otras personas (si reservaste logueada); Perfil permite editar nombre y bio y copiar el link para la bio.
+- **Una sola lista por persona** ("Mis deseos"): se crea sola al terminar el onboarding y se comparte con `/u/usuario`. La base sigue admitiendo varias listas; la app usa siempre la principal.
+- **Agregar deseos pegando el link**: trae nombre, foto, precio, moneda y tienda, y deja sumar "Detalles" (talle, color). Si la tienda bloquea (Amazon suele hacerlo) saca el nombre de la URL y deja completar a mano. También se puede agregar sin link.
+- **Compartir**: hoja nativa del celular (WhatsApp, Instagram, etc.) o copiar el link, **imagen para historias de Instagram** (se descarga o se comparte directo y el link queda copiado para el sticker "Enlace"), y **vista previa linda** (imagen Open Graph) cuando se pega el link en WhatsApp/iMessage.
+- **Pestañas Regalos y Perfil**: Regalos muestra lo que reservaste para otras personas (si reservaste logueada); Perfil muestra tu link, permite editar el nombre y cerrar sesión.
 - **Reservas sorpresa**: "Lo regalo yo" pide solo el nombre. Se puede deshacer desde el mismo navegador (token en `localStorage`) o desde la cuenta si quien regala está logueada.
 
 ## Puesta en marcha
@@ -64,7 +64,7 @@ Estructura de iOS 26 con una estética femenina:
 |---|---|
 | `npm run dev` | Desarrollo |
 | `npm run build` | Build de producción |
-| `npm test` | Tests del scraper y de la protección anti-SSRF (Vitest) |
+| `npm test` | Tests del scraper, de la protección anti-SSRF y de la lógica pura de cada feature (Vitest) |
 | `npm run test:db` | Corre la migración en un Postgres real embebido (PGlite) y prueba 26 reglas de RLS/reservas |
 | `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
 
@@ -77,11 +77,13 @@ src/proxy.ts                        Refresca la sesión y protege /dashboard y /
 src/lib/scrape.ts                   Lectura de datos del producto (JSON-LD > OG > <title>)
 src/lib/safe-fetch.ts               fetch con bloqueo de IPs privadas, redirects validados, timeout
 src/lib/og.tsx                      Imágenes de vista previa e historias (next/og)
-src/app/actions.ts                  Server Actions (perfil, listas, productos)
-src/app/login, onboarding           Entrada y elección de @usuario
-src/app/dashboard                   Mis listas y editor de lista
-src/app/l/[shareId]                 Lista compartida (+ opengraph-image y /story)
-src/app/u/[username]                Perfil público
+src/app/                            Solo rutas: páginas finitas que arman componentes de las features
+  login, onboarding                 Entrada y elección de @usuario
+  dashboard                         Mis deseos, Regalos y Perfil (con la tab bar)
+  l/[shareId], u/[username]         Lista compartida (+ opengraph-image y /story)
+src/components/                     Piezas genéricas: ui/ (pills, sheet, campos, íconos), brand/, navigation/, layout/
+src/features/<dominio>/             wishes, shared-list, sharing, profile, gifts, auth, onboarding, landing
+                                    cada uno con actions.ts, schema.ts, data/, lib/ (con tests), hooks/, components/
 ```
 
 ## Modelo de datos
