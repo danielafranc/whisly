@@ -1,11 +1,12 @@
 import "server-only";
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
+import { isPublicIP } from "./public-ip";
 
 /**
  * fetch() para URLs que pega la usuaria (links de productos e imágenes).
- * Evita SSRF: solo http/https, sin IPs privadas ni localhost, valida cada
- * redirect, con timeout y límite de tamaño.
+ * Evita SSRF: solo http/https, solo IPs públicas (ver public-ip.ts), sin
+ * localhost, valida cada redirect, con timeout y límite de tamaño.
  *
  * Limitación conocida: no protege contra DNS rebinding (se resuelve el host
  * antes del fetch y fetch vuelve a resolverlo). Para producción con tráfico
@@ -14,31 +15,6 @@ import { isIP } from "node:net";
  */
 
 const MAX_REDIRECTS = 5;
-
-function isPrivateIPv4(ip: string) {
-  const [a, b] = ip.split(".").map(Number);
-  return (
-    a === 0 ||
-    a === 10 ||
-    a === 127 ||
-    (a === 100 && b >= 64 && b <= 127) ||
-    (a === 169 && b === 254) ||
-    (a === 172 && b >= 16 && b <= 31) ||
-    (a === 192 && b === 168) ||
-    (a === 198 && (b === 18 || b === 19)) ||
-    a >= 224
-  );
-}
-
-function isPrivateIP(ip: string) {
-  if (isIP(ip) === 4) return isPrivateIPv4(ip);
-  const v6 = ip.toLowerCase();
-  if (v6 === "::" || v6 === "::1") return true;
-  if (v6.startsWith("fc") || v6.startsWith("fd") || v6.startsWith("fe80")) return true;
-  const mapped = v6.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-  if (mapped) return isPrivateIPv4(mapped[1]);
-  return false;
-}
 
 export class UnsafeUrlError extends Error {}
 
@@ -63,7 +39,7 @@ export async function assertPublicUrl(raw: string): Promise<URL> {
     : await lookup(host, { all: true }).catch(() => {
         throw new UnsafeUrlError("No se pudo resolver el dominio");
       });
-  if (addresses.length === 0 || addresses.some((a) => isPrivateIP(a.address))) {
+  if (addresses.length === 0 || addresses.some((a) => !isPublicIP(a.address))) {
     throw new UnsafeUrlError("Host no permitido");
   }
   return url;

@@ -84,6 +84,7 @@ Rules: a component has one job; anything stateful lives in a hook; pure logic go
 - Anonymous givers get a `cancel_token`, stored in localStorage (`wishly:reservations`).
 - All security-definer functions use `set search_path = ''` and explicit grants.
 - `/api/metadata` requires auth (otherwise it is an open proxy). Any server-side fetch of user-supplied URLs must go through `safeFetch`.
+- `safeFetch` decides with `isPublicIP` (`src/lib/public-ip.ts`), which compares bits with `net.BlockList`. Never match IPs as text: `new URL()` rewrites `[::ffff:127.0.0.1]` to `[::ffff:7f00:1]`, which slipped past the old regex. IPv6 is an allowlist (global unicast `2000::/3` only), so every IPv4-inside-IPv6 form (mapped, compatible, NAT64, 6to4, Teredo) is rejected.
 
 ## Scraper
 - Image = ranking, not a fallback chain. Every source adds candidates with a base score: JSON-LD Product 100 > store-specific (Amazon `#landingImage`) 95 > microdata 85 > og:image 80 > twitter:image 70 > image_src/meta 60 > loose `<img>` 30. Penalties for logo/icon/background/placeholder words and known-small sizes; SVGs, tracking pixels and `<100px` are dropped. A loose `<img>` only counts if its alt/filename names the product. Same URL from several declared sources gets a small bonus (`<img>` doesn't count as a declaration).
