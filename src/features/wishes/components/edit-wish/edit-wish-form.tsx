@@ -20,11 +20,18 @@ export function EditWishForm({ wish, onSaved }: { wish: Wish; onSaved: () => voi
 
   return (
     <form action={action} className="flex flex-col gap-3.5">
-      <WishFormFields initial={draftFromWish(wish)} seed={wish.id} />
-      <FormError message={state?.error} />
-      <SubmitButton size="lg" block orb={<Check size={20} strokeWidth={2.2} />}>
-        Guardar
-      </SubmitButton>
+      <WishFormFields
+        initial={draftFromWish(wish)}
+        seed={wish.id}
+        footer={(busy) => (
+          <>
+            <FormError message={state?.error} />
+            <SubmitButton size="lg" block disabled={busy} orb={<Check size={20} strokeWidth={2.2} />}>
+              Guardar
+            </SubmitButton>
+          </>
+        )}
+      />
     </form>
   );
 }

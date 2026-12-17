@@ -25,7 +25,7 @@ npm run build
 npm run lint
 npm run typecheck    # run `npx next typegen` first if PageProps/LayoutProps types are missing
 npm test             # Vitest: scraper parsing, anti-SSRF, and the pure logic in src/**/__tests__
-npm run test:db      # runs all migrations in PGlite (real Postgres in WASM) + 26 RLS/RPC checks
+npm run test:db      # runs all migrations in PGlite (real Postgres in WASM) + RLS/RPC/Storage checks (stubs auth and storage)
 ```
 Always run lint, typecheck, `npm test` and `npm run test:db` after changes to the respective areas.
 
@@ -33,6 +33,7 @@ Always run lint, typecheck, `npm test` and `npm run test:db` after changes to th
 ```
 supabase/migrations/0001_init.sql          tables, RLS, RPCs (get_shared_wishlist, reserve_item, cancel_reservation)
 supabase/migrations/0002_my_reservations.sql  RPC for the "Regalos" tab
+supabase/migrations/0003_wish_photos.sql   public Storage bucket `wish-photos` + policies (write/list/delete only in own `<uid>/` folder)
 supabase/tests/rls.test.mjs                DB security tests (add a case for every policy/RPC change)
 src/proxy.ts                               Next 16 "proxy" (formerly middleware): refreshes session, guards /dashboard and /onboarding
 src/lib/supabase/{server,client,proxy,anon}.ts
@@ -90,6 +91,12 @@ Rules: a component has one job; anything stateful lives in a hook; pure logic go
 - We do not bypass bot protection (no stealth browsers, proxy rotation, CAPTCHA solving or crawler UA spoofing). Blocked stores need official APIs or a photo from the user.
 - Real HTML fixtures live in `src/lib/scraper/__tests__/fixtures/`. When a store breaks, save a trimmed copy of its page there and add a case.
 
+## Photos uploaded by the person
+- When the store blocks or has no photo, the add/edit sheet asks for a photo (`lookupNotice`, derived on every render from the lookup outcome + current draft). The photo tile in the preview is always tappable: "Subir foto" / camera badge to change it (also fixes a wrong scraped photo).
+- Client resizes to JPEG (max 1600px, white background) and uploads straight to Storage (`usePhotoUpload`), path `<uid>/<uuid>.jpg`. Bucket limits (5 MB, jpeg/png/webp) and RLS enforce it server-side.
+- An uploaded photo always beats the store's (`applyMetadata(..., { keepImage })`). Submit is disabled while reading the link or uploading.
+- `updateWish`/`deleteWish` remove the replaced/deleted photo if it's the user's own (`ownPhotoPath`). Photos uploaded and then abandoned (sheet closed without saving) stay orphaned: a cleanup job is pending.
+
 ## Single list (app-level, no DB change)
 - The schema still allows many wishlists per owner. The app uses one "default" list: `features/wishes/data/default-wishlist.ts`.
 - Created as `{ title: "Mis deseos", visibility: "public" }` at onboarding (`createProfile`) and lazily on the first `addWish`. Reads never create it.
@@ -128,7 +135,7 @@ Tokens live in `@theme` in `src/app/globals.css`. Reuse tokens and utilities; do
 Priority, quantity, occasion, event date, list visibility and bio. Deleted routes: `/dashboard/lists/[id]`.
 
 ## Setup status
-- Not yet connected to a real Supabase project. Steps are in README.md (run both migrations, add `{{ .Token }}` to the Magic Link email template, set URL config, fill `.env.local`).
+- Supabase project `whisly` (ref `pwshqxoxywovjkrxzvso`, us-east-1) is connected in `.env.local`. 0001/0002 were run in the SQL Editor, so they don't appear in the migration history; 0003 (`wish_photos`) was applied through the Supabase MCP on 2026-12-17. Setup steps for a new project are in README.md (run the three migrations, add `{{ .Token }}` to the Magic Link email template, set URL config, fill `.env.local`).
 - Only tested against a mocked Supabase API plus PGlite for SQL.
 
 ## Known limitations / roadmap

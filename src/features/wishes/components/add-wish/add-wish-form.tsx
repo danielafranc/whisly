@@ -20,11 +20,24 @@ export function AddWishForm({ onAdded }: { onAdded: () => void }) {
 
   return (
     <form action={action} className="flex flex-col gap-3.5">
-      <WishFormFields initial={EMPTY_DRAFT} seed="new-wish" />
-      <FormError message={state?.error} />
-      <SubmitButton size="lg" block orb={<Plus size={20} strokeWidth={2.2} />} pendingLabel="Agregando…">
-        Agregar deseo
-      </SubmitButton>
+      <WishFormFields
+        initial={EMPTY_DRAFT}
+        seed="new-wish"
+        footer={(busy) => (
+          <>
+            <FormError message={state?.error} />
+            <SubmitButton
+              size="lg"
+              block
+              disabled={busy}
+              orb={<Plus size={20} strokeWidth={2.2} />}
+              pendingLabel="Agregando…"
+            >
+              Agregar deseo
+            </SubmitButton>
+          </>
+        )}
+      />
     </form>
   );
 }

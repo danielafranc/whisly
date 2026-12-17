@@ -1,4 +1,4 @@
-// Prueba la migración en Postgres real (PGlite) con un stub mínimo de Supabase auth.
+// Prueba la migración en Postgres real (PGlite) con un stub mínimo de Supabase auth y storage.
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 
@@ -13,6 +13,25 @@ await db.exec(`
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   grant usage on schema public, auth to anon, authenticated;
   grant execute on function auth.uid() to anon, authenticated;
+
+  -- Lo que usan las políticas de Storage (mismas columnas y función que Supabase)
+  create schema storage;
+  create table storage.buckets (
+    id text primary key, name text not null, public boolean default false,
+    file_size_limit bigint, allowed_mime_types text[]
+  );
+  create table storage.objects (
+    id uuid primary key default gen_random_uuid(), bucket_id text references storage.buckets (id),
+    name text not null, owner uuid default auth.uid()
+  );
+  alter table storage.objects enable row level security;
+  create function storage.foldername(name text) returns text[] language sql immutable as
+    $$ select _parts[1:array_length(_parts, 1) - 1] from string_to_array(name, '/') as _parts $$;
+  insert into storage.buckets (id, name) values ('avatars', 'avatars');
+  grant usage on schema storage to anon, authenticated;
+  grant select, insert, update, delete on storage.objects to anon, authenticated;
+  grant select on storage.buckets to anon, authenticated;
+  grant execute on function storage.foldername(text) to anon, authenticated;
 `);
 for (const m of migrations) await db.exec(m);
 await db.exec(`
@@ -109,6 +128,28 @@ const right = (await as(null, () => db.query(`select public.cancel_reservation($
 ok(right === true, "token correcto cancela");
 const cancelB = (await as(B, () => db.query(`select public.cancel_reservation($1) as r`, [item2.id]))).rows[0].r;
 ok(cancelB === true, "usuaria con cuenta cancela su reserva sin token");
+
+// Fotos de deseos (Storage)
+const bucket = (await db.query(`select * from storage.buckets where id = 'wish-photos'`)).rows[0];
+ok(bucket?.public === true, "bucket wish-photos es público (las invitadas ven las fotos sin cuenta)");
+ok(bucket?.file_size_limit > 0 && bucket.file_size_limit <= 5 * 1024 * 1024, `bucket limita el tamaño (${bucket?.file_size_limit} bytes)`);
+ok(JSON.stringify(bucket?.allowed_mime_types?.sort()) === JSON.stringify(["image/jpeg", "image/png", "image/webp"]), `bucket solo acepta imágenes (${bucket?.allowed_mime_types})`);
+
+const putPhoto = (uid, name, bucketId = "wish-photos") =>
+  as(uid, () => db.query(`insert into storage.objects (bucket_id, name) values ($1, $2) returning id`, [bucketId, name]));
+await putPhoto(A, `${A}/vestido.jpg`);
+ok(true, "la dueña sube una foto a su carpeta");
+ok(await expectError(putPhoto(B, `${A}/trucho.jpg`), "row-level security"), "no se sube a la carpeta de otra");
+ok(await expectError(putPhoto(B, `suelta.jpg`), "row-level security"), "no se sube fuera de una carpeta");
+ok(await expectError(putPhoto(null, `${A}/anon.jpg`), "row-level security"), "anon no sube fotos");
+ok(await expectError(putPhoto(A, `${A}/avatar.jpg`, "avatars"), "row-level security"), "la política no abre otros buckets");
+
+const listedByB = (await as(B, () => db.query(`select name from storage.objects`))).rows;
+ok(listedByB.length === 0, "otra persona no puede listar las fotos ajenas");
+const deletedByB = (await as(B, () => db.query(`delete from storage.objects where name = $1 returning id`, [`${A}/vestido.jpg`]))).rows;
+ok(deletedByB.length === 0, "otra persona no puede borrar fotos ajenas");
+const deletedByA = (await as(A, () => db.query(`delete from storage.objects where name = $1 returning id`, [`${A}/vestido.jpg`]))).rows;
+ok(deletedByA.length === 1, "la dueña borra su foto");
 
 console.log(failures ? `\n${failures} FALLAS` : "\nTodo OK");
 process.exit(failures ? 1 : 0);

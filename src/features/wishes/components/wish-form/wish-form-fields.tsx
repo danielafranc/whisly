@@ -6,13 +6,20 @@ import type { WishDraft } from "../../types";
 import { LinkField } from "./link-field";
 import { WishPreview } from "./wish-preview";
 
+type WishFormFieldsProps = {
+  initial: WishDraft;
+  seed: string;
+  /** Pie del formulario (error + botón). Recibe `busy` para no guardar mientras se lee el link o sube la foto. */
+  footer: (busy: boolean) => React.ReactNode;
+};
+
 /**
  * Campos de un deseo (link, foto + nombre, detalles), compartidos por
  * "Nuevo deseo" y "Editar deseo". Los datos de compra que trae la tienda
  * viajan ocultos para guardarse junto al deseo.
  */
-export function WishFormFields({ initial, seed }: { initial: WishDraft; seed: string }) {
-  const { draft, setField, lookupLink, loading, notice } = useWishDraft(initial);
+export function WishFormFields({ initial, seed, footer }: WishFormFieldsProps) {
+  const { draft, setField, lookupLink, pickPhoto, busy, notice } = useWishDraft(initial);
 
   return (
     <div className="flex flex-col gap-3.5">
@@ -27,14 +34,15 @@ export function WishFormFields({ initial, seed }: { initial: WishDraft; seed: st
         imageUrl={draft.image_url}
         title={draft.title}
         onTitleChange={(value) => setField("title", value)}
-        loading={loading}
+        busy={busy}
+        onPickPhoto={pickPhoto}
         seed={seed}
       />
 
       <TextAreaField
         name="notes"
         label="Detalles"
-        placeholder="Talle, color, modelo…"
+        placeholder="Talle, color, modelo, cualquier especificación…"
         maxLength={500}
         value={draft.notes}
         onChange={(event) => setField("notes", event.target.value)}
@@ -44,6 +52,8 @@ export function WishFormFields({ initial, seed }: { initial: WishDraft; seed: st
       <input type="hidden" name="price" value={draft.price} />
       <input type="hidden" name="currency" value={draft.currency} />
       <input type="hidden" name="store" value={draft.store} />
+
+      {footer(busy)}
     </div>
   );
 }

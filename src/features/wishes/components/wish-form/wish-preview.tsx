@@ -1,29 +1,20 @@
-import { ProductImage } from "@/components/ui/product-image";
+import { PhotoPicker } from "./photo-picker";
 
 type WishPreviewProps = {
   imageUrl: string;
   title: string;
   onTitleChange: (value: string) => void;
-  /** Mientras se lee el link, la foto muestra un esqueleto. */
-  loading: boolean;
+  /** Mientras se lee el link o se sube la foto, la foto muestra un esqueleto. */
+  busy: boolean;
+  onPickPhoto: (file: File) => void;
   seed: string;
 };
 
-/** Vista previa del producto: foto + nombre editable. */
-export function WishPreview({ imageUrl, title, onTitleChange, loading, seed }: WishPreviewProps) {
+/** Vista previa del producto: foto (tocable para subir/cambiar) + nombre editable. */
+export function WishPreview({ imageUrl, title, onTitleChange, busy, onPickPhoto, seed }: WishPreviewProps) {
   return (
     <div className="flex items-center gap-3.5 rounded-[28px] bg-pearl p-2.5">
-      {loading ? (
-        <div aria-hidden className="size-[120px] shrink-0 animate-pulse rounded-[20px] bg-white/70" />
-      ) : (
-        <ProductImage
-          src={imageUrl || null}
-          alt=""
-          seed={seed}
-          iconSize={56}
-          className="size-[120px] shrink-0 rounded-[20px] p-1.5 shadow-[inset_0_0_0_1px_white]"
-        />
-      )}
+      <PhotoPicker imageUrl={imageUrl} seed={seed} busy={busy} onPick={onPickPhoto} />
       <textarea
         name="title"
         aria-label="Nombre del deseo"
