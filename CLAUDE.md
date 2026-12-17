@@ -76,6 +76,7 @@ Rules: a component has one job; anything stateful lives in a hook; pure logic go
 - Anonymous givers get a `cancel_token`, stored in localStorage (`wishly:reservations`).
 - All security-definer functions use `set search_path = ''` and explicit grants.
 - `/api/metadata` requires auth (otherwise it is an open proxy). Any server-side fetch of user-supplied URLs must go through `safeFetch`.
+- `safeFetch` decides with `isPublicIP` (`src/lib/public-ip.ts`), which compares bits with `net.BlockList`. Never match IPs as text: `new URL()` rewrites `[::ffff:127.0.0.1]` to `[::ffff:7f00:1]`, which slipped past the old regex. IPv6 is an allowlist (global unicast `2000::/3` only), so every IPv4-inside-IPv6 form (mapped, compatible, NAT64, 6to4, Teredo) is rejected.
 
 ## Single list (app-level, no DB change)
 - The schema still allows many wishlists per owner. The app uses one "default" list: `features/wishes/data/default-wishlist.ts`.
