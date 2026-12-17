@@ -74,7 +74,7 @@ Estilo iOS, limpio y con poco rosa:
 supabase/migrations/0001_init.sql   Tablas, RLS y funciones (RPC)
 supabase/tests/rls.test.mjs         Tests de seguridad de la base
 src/proxy.ts                        Refresca la sesión y protege /dashboard y /onboarding
-src/lib/scrape.ts                   Lectura de datos del producto (JSON-LD > OG > <title>)
+src/lib/scraper/                    Lectura del producto: ranking de fotos, JSON-LD tolerante, detección de bloqueos
 src/lib/safe-fetch.ts               fetch con bloqueo de IPs privadas, redirects validados, timeout
 src/lib/og.tsx                      Imágenes de vista previa e historias (next/og)
 src/app/                            Solo rutas: páginas finitas que arman componentes de las features

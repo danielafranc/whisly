@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { scrapeProduct, storeFromUrl } from "@/lib/scrape";
+import { metadataFromUrl, scrapeProduct } from "@/lib/scraper";
 import { UnsafeUrlError } from "@/lib/safe-fetch";
 
 /**
@@ -28,14 +28,7 @@ export async function GET(request: NextRequest) {
     if (err instanceof UnsafeUrlError) {
       return NextResponse.json({ error: err.message }, { status: 400 });
     }
-    // Timeout, tienda que bloquea bots, etc.: devolvemos lo que se pueda.
-    return NextResponse.json({
-      url,
-      title: null,
-      image: null,
-      price: null,
-      currency: null,
-      store: storeFromUrl(url),
-    });
+    // Timeout, conexión cortada, etc.: devolvemos lo que se deduce del link.
+    return NextResponse.json({ ...metadataFromUrl(url), blocked: false });
   }
 }

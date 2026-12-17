@@ -36,7 +36,13 @@ supabase/migrations/0002_my_reservations.sql  RPC for the "Regalos" tab
 supabase/tests/rls.test.mjs                DB security tests (add a case for every policy/RPC change)
 src/proxy.ts                               Next 16 "proxy" (formerly middleware): refreshes session, guards /dashboard and /onboarding
 src/lib/supabase/{server,client,proxy,anon}.ts
-src/lib/scrape.ts                          parseProductHtml (pure, tested) + scrapeProduct (network)
+src/lib/scraper/                           product page reading (see "Scraper" below)
+  index.ts                                 scrapeProduct(url, fetchPage?) — network; fetcher injectable for tests
+  parse-product.ts                         parseProductHtml (pure): title/price/store + best image
+  json-ld.ts                               tolerant JSON-LD parser (repairs raw newlines, trailing commas, \')
+  images.ts                                image candidates from every source + scoring/ranking
+  blocked.ts                               detects anti-bot pages (Akamai, DataDome, Cloudflare, ML, Amazon...)
+  url-title.ts, stores.ts, values.ts       title from URL slug, store names, price/URL/text helpers
 src/lib/safe-fetch.ts                      SSRF-safe fetch (blocks private IPs, validates redirects, timeout, size cap)
 src/lib/og.tsx                             OG image (1200x630) and Instagram story image (1080x1920) via next/og
 src/lib/brand-icon.tsx                     app icon (icon.tsx / apple-icon.tsx), manifest.ts → installable PWA
@@ -76,6 +82,13 @@ Rules: a component has one job; anything stateful lives in a hook; pure logic go
 - Anonymous givers get a `cancel_token`, stored in localStorage (`wishly:reservations`).
 - All security-definer functions use `set search_path = ''` and explicit grants.
 - `/api/metadata` requires auth (otherwise it is an open proxy). Any server-side fetch of user-supplied URLs must go through `safeFetch`.
+
+## Scraper
+- Image = ranking, not a fallback chain. Every source adds candidates with a base score: JSON-LD Product 100 > store-specific (Amazon `#landingImage`) 95 > microdata 85 > og:image 80 > twitter:image 70 > image_src/meta 60 > loose `<img>` 30. Penalties for logo/icon/background/placeholder words and known-small sizes; SVGs, tracking pixels and `<100px` are dropped. A loose `<img>` only counts if its alt/filename names the product. Same URL from several declared sources gets a small bonus (`<img>` doesn't count as a declaration).
+- Never skip JSON-LD because `JSON.parse` failed: many stores (Dyson) emit invalid JSON. `parseJsonLd` repairs it.
+- Anti-bot pages are detected (`detectBlock`) and NOT parsed; the API returns `blocked: true` with the title from the URL slug and the original link. Signatures must be specific to the challenge page: Cloudflare/DataDome/PerimeterX scripts also appear on normal pages. Only pages <100KB are checked.
+- We do not bypass bot protection (no stealth browsers, proxy rotation, CAPTCHA solving or crawler UA spoofing). Blocked stores need official APIs or a photo from the user.
+- Real HTML fixtures live in `src/lib/scraper/__tests__/fixtures/`. When a store breaks, save a trimmed copy of its page there and add a case.
 
 ## Single list (app-level, no DB change)
 - The schema still allows many wishlists per owner. The app uses one "default" list: `features/wishes/data/default-wishlist.ts`.
