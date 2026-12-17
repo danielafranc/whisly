@@ -25,7 +25,7 @@ npm run build
 npm run lint
 npm run typecheck    # run `npx next typegen` first if PageProps/LayoutProps types are missing
 npm test             # Vitest: scraper parsing, anti-SSRF, and the pure logic in src/**/__tests__
-npm run test:db      # runs all migrations in PGlite (real Postgres in WASM) + RLS/RPC/Storage checks (stubs auth and storage)
+npm run test:db      # runs all migrations in PGlite (real Postgres in WASM) + RLS/RPC/Storage checks (stubs auth/storage, mirrors Supabase default privileges)
 ```
 Always run lint, typecheck, `npm test` and `npm run test:db` after changes to the respective areas.
 
@@ -34,6 +34,7 @@ Always run lint, typecheck, `npm test` and `npm run test:db` after changes to th
 supabase/migrations/0001_init.sql          tables, RLS, RPCs (get_shared_wishlist, reserve_item, cancel_reservation)
 supabase/migrations/0002_my_reservations.sql  RPC for the "Regalos" tab
 supabase/migrations/0003_wish_photos.sql   public Storage bucket `wish-photos` + policies (write/list/delete only in own `<uid>/` folder)
+supabase/migrations/0004_restrict_my_reservations.sql  revokes anon EXECUTE on my_reservations()
 supabase/tests/rls.test.mjs                DB security tests (add a case for every policy/RPC change)
 src/proxy.ts                               Next 16 "proxy" (formerly middleware): refreshes session, guards /dashboard and /onboarding
 src/lib/supabase/{server,client,proxy,anon}.ts
@@ -135,7 +136,8 @@ Tokens live in `@theme` in `src/app/globals.css`. Reuse tokens and utilities; do
 Priority, quantity, occasion, event date, list visibility and bio. Deleted routes: `/dashboard/lists/[id]`.
 
 ## Setup status
-- Supabase project `whisly` (ref `pwshqxoxywovjkrxzvso`, us-east-1) is connected in `.env.local`. 0001/0002 were run in the SQL Editor, so they don't appear in the migration history; 0003 (`wish_photos`) was applied through the Supabase MCP on 2026-12-17. Setup steps for a new project are in README.md (run the three migrations, add `{{ .Token }}` to the Magic Link email template, set URL config, fill `.env.local`).
+- Supabase project `whisly` (ref `pwshqxoxywovjkrxzvso`, us-east-1) is connected in `.env.local`. 0001/0002 were run in the SQL Editor, so they don't appear in the migration history; 0003 (`wish_photos`) and 0004 (`restrict_my_reservations`) were applied through the Supabase MCP on 2026-12-17. Setup steps for a new project are in README.md (run the four migrations, add `{{ .Token }}` to the Magic Link email template, set URL config, fill `.env.local`).
+- Supabase grants EXECUTE on every new `public` function to `anon`/`authenticated`/`service_role` (default privileges), so `revoke ... from public` does NOT close a function to anon: revoke from `anon` explicitly. `test:db` mirrors these default privileges and has a guard: only `get_shared_wishlist`, `reserve_item` and `cancel_reservation` may be SECURITY DEFINER + executable by anon. A new anon RPC must be added to `ANON_RPCS` on purpose.
 - Only tested against a mocked Supabase API plus PGlite for SQL.
 
 ## Known limitations / roadmap

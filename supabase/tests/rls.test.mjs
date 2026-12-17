@@ -6,7 +6,15 @@ const db = new PGlite();
 const migrations = process.argv.slice(2).map((f) => readFileSync(f, "utf8"));
 
 await db.exec(`
-  create role anon nologin; create role authenticated nologin;
+  create role anon nologin; create role authenticated nologin; create role service_role nologin;
+
+  -- Igual que Supabase: todo lo que se crea en public queda abierto a los roles
+  -- de la API. Por eso "revoke ... from public" no alcanza para cerrar una
+  -- función a anon: hay que revocarle a anon explícitamente.
+  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+  alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+  alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
+
   create schema auth;
   create table auth.users (id uuid primary key);
   create function auth.uid() returns uuid language sql stable as
@@ -34,9 +42,6 @@ await db.exec(`
   grant execute on function storage.foldername(text) to anon, authenticated;
 `);
 for (const m of migrations) await db.exec(m);
-await db.exec(`
-  grant select, insert, update, delete on all tables in schema public to anon, authenticated;
-`);
 
 const A = "00000000-0000-0000-0000-00000000000a"; // dueña
 const B = "00000000-0000-0000-0000-00000000000b"; // amiga con cuenta
@@ -128,6 +133,14 @@ const right = (await as(null, () => db.query(`select public.cancel_reservation($
 ok(right === true, "token correcto cancela");
 const cancelB = (await as(B, () => db.query(`select public.cancel_reservation($1) as r`, [item2.id]))).rows[0].r;
 ok(cancelB === true, "usuaria con cuenta cancela su reserva sin token");
+
+// Funciones security definer abiertas a anon: solo las que usa quien regala sin cuenta
+const ANON_RPCS = ["cancel_reservation", "get_shared_wishlist", "reserve_item"];
+const anonDefiners = (await db.query(`
+  select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.prosecdef and has_function_privilege('anon', p.oid, 'execute')
+  order by p.proname`)).rows.map((r) => r.proname);
+ok(JSON.stringify(anonDefiners) === JSON.stringify(ANON_RPCS), `anon solo ejecuta las RPC pensadas para invitadas (${anonDefiners})`);
 
 // Fotos de deseos (Storage)
 const bucket = (await db.query(`select * from storage.buckets where id = 'wish-photos'`)).rows[0];

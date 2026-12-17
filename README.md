@@ -40,7 +40,7 @@ Estilo iOS, limpio y con poco rosa:
 ## Puesta en marcha
 
 1. Crear un proyecto en [supabase.com](https://supabase.com).
-2. **SQL Editor** → pegar y correr, en orden, `supabase/migrations/0001_init.sql`, `0002_my_reservations.sql` y `0003_wish_photos.sql` (crea el bucket de Storage `wish-photos` para las fotos que suben las personas).
+2. **SQL Editor** → pegar y correr, en orden, `supabase/migrations/0001_init.sql`, `0002_my_reservations.sql`, `0003_wish_photos.sql` (crea el bucket de Storage `wish-photos` para las fotos que suben las personas) y `0004_restrict_my_reservations.sql`.
    (O con la CLI: `supabase link` + `supabase db push`.)
 3. **Authentication → Providers → Email**: habilitado.
 4. **Authentication → Email Templates → Magic Link**: agregar el código al mail, por ejemplo:
