@@ -3,7 +3,8 @@
 import { useCallback, useRef, useState } from "react";
 import type { ProductMetadata } from "@/lib/types";
 
-export type LookupResult = { ok: true; meta: ProductMetadata } | { ok: false; error: string };
+/** `blocked`: la tienda mostró una página anti-bot, lo que hay salió del link. */
+export type LookupResult = { ok: true; meta: ProductMetadata; blocked: boolean } | { ok: false; error: string };
 
 /** Lee foto, nombre y precio de un link de producto vía /api/metadata. */
 export function useProductLookup() {
@@ -16,7 +17,7 @@ export function useProductLookup() {
     setLoading(true);
     try {
       const response = await fetch(`/api/metadata?url=${encodeURIComponent(url)}`);
-      const data = (await response.json()) as Partial<ProductMetadata> & { error?: string };
+      const data = (await response.json()) as Partial<ProductMetadata> & { error?: string; blocked?: boolean };
       if (requestId !== latestRequest.current) return null;
       if (!response.ok) return { ok: false, error: data.error ?? "No pudimos leer ese link." };
       return {
@@ -29,6 +30,7 @@ export function useProductLookup() {
           currency: data.currency ?? null,
           store: data.store ?? null,
         },
+        blocked: data.blocked === true,
       };
     } catch {
       if (requestId !== latestRequest.current) return null;

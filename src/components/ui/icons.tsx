@@ -118,3 +118,9 @@ export const TrashIcon = (p: IconProps) => (
     <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" />
   </Svg>
 );
+export const CameraIcon = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M3.5 9A2.5 2.5 0 0 1 6 6.5h1.8l1.4-2.1a1 1 0 0 1 .83-.45h3.94a1 1 0 0 1 .83.45l1.4 2.1H18A2.5 2.5 0 0 1 20.5 9v8.5A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5z" />
+    <circle cx="12" cy="13" r="3.5" />
+  </Svg>
+);

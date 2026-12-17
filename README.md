@@ -40,7 +40,7 @@ Estilo iOS, limpio y con poco rosa:
 ## Puesta en marcha
 
 1. Crear un proyecto en [supabase.com](https://supabase.com).
-2. **SQL Editor** → pegar y correr, en orden, `supabase/migrations/0001_init.sql` y `0002_my_reservations.sql`.
+2. **SQL Editor** → pegar y correr, en orden, `supabase/migrations/0001_init.sql`, `0002_my_reservations.sql`, `0003_wish_photos.sql` (crea el bucket de Storage `wish-photos` para las fotos que suben las personas) y `0004_restrict_my_reservations.sql`.
    (O con la CLI: `supabase link` + `supabase db push`.)
 3. **Authentication → Providers → Email**: habilitado.
 4. **Authentication → Email Templates → Magic Link**: agregar el código al mail, por ejemplo:
@@ -65,16 +65,17 @@ Estilo iOS, limpio y con poco rosa:
 | `npm run dev` | Desarrollo |
 | `npm run build` | Build de producción |
 | `npm test` | Tests del scraper, de la protección anti-SSRF y de la lógica pura de cada feature (Vitest) |
-| `npm run test:db` | Corre la migración en un Postgres real embebido (PGlite) y prueba 26 reglas de RLS/reservas |
+| `npm run test:db` | Corre la migración en un Postgres real embebido (PGlite) y prueba las reglas de RLS, reservas y Storage |
 | `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
 
 ## Estructura
 
 ```
 supabase/migrations/0001_init.sql   Tablas, RLS y funciones (RPC)
+supabase/migrations/0003_wish_photos.sql  Bucket público wish-photos + políticas (cada una escribe en su carpeta)
 supabase/tests/rls.test.mjs         Tests de seguridad de la base
 src/proxy.ts                        Refresca la sesión y protege /dashboard y /onboarding
-src/lib/scrape.ts                   Lectura de datos del producto (JSON-LD > OG > <title>)
+src/lib/scraper/                    Lectura del producto: ranking de fotos, JSON-LD tolerante, detección de bloqueos
 src/lib/safe-fetch.ts               fetch con bloqueo de IPs privadas, redirects validados, timeout
 src/lib/og.tsx                      Imágenes de vista previa e historias (next/og)
 src/app/                            Solo rutas: páginas finitas que arman componentes de las features

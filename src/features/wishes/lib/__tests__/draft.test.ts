@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyMetadata, draftFromWish, EMPTY_DRAFT, extractUrl, normalizeUrl } from "../draft";
+import { applyMetadata, draftFromWish, EMPTY_DRAFT, extractUrl, lookupNotice, normalizeUrl } from "../draft";
 
 describe("extractUrl", () => {
   it("encuentra el link dentro de un texto compartido desde una app", () => {
@@ -57,6 +57,49 @@ describe("applyMetadata", () => {
     expect(draft.title).toBe("Mi vestido");
     expect(draft.image_url).toBe("");
     expect(draft.price).toBe("");
+  });
+
+  it("con keepImage conserva la foto que subió la persona, aunque la tienda traiga otra", () => {
+    const previous = { ...EMPTY_DRAFT, image_url: "https://abc.supabase.co/storage/v1/object/public/wish-photos/u/1.jpg" };
+    expect(applyMetadata(previous, meta, { keepImage: true }).image_url).toBe(previous.image_url);
+    expect(applyMetadata(previous, { ...meta, image: null }, { keepImage: true }).image_url).toBe(previous.image_url);
+  });
+});
+
+describe("lookupNotice", () => {
+  const found = { foundTitle: true, blocked: false };
+  const withPhoto = { title: "Vestido midi", image_url: "https://tienda.com/p.jpg" };
+  const noPhoto = { title: "Vestido midi", image_url: "" };
+
+  it("sin aviso si no se leyó ningún link o si está todo", () => {
+    expect(lookupNotice(null, noPhoto)).toBeNull();
+    expect(lookupNotice(found, withPhoto)).toBeNull();
+  });
+
+  it("se leyó la página pero no hay foto: pide subir una", () => {
+    expect(lookupNotice(found, noPhoto)).toBe("No encontramos la foto. Subí una.");
+  });
+
+  it("tienda bloqueada: pide revisar el nombre (salió del link) y subir la foto", () => {
+    const blocked = { foundTitle: true, blocked: true };
+    expect(lookupNotice(blocked, noPhoto)).toBe("La tienda no nos dejó leer el producto. Revisá el nombre y subí una foto.");
+    expect(lookupNotice(blocked, withPhoto)).toBe("La tienda no nos dejó leer el producto. Revisá el nombre.");
+  });
+
+  it("sin nombre: pide escribirlo, y la foto si falta", () => {
+    const noTitle = { foundTitle: false, blocked: true };
+    expect(lookupNotice(noTitle, { title: "", image_url: "" })).toBe(
+      "La tienda no nos dejó leer el producto. Escribí el nombre y subí una foto.",
+    );
+    expect(lookupNotice(noTitle, { title: "  ", image_url: "https://x.com/a.jpg" })).toBe(
+      "La tienda no nos dejó leer el producto. Escribí el nombre.",
+    );
+  });
+
+  it("se actualiza a medida que la persona completa: con nombre y foto, desaparece", () => {
+    const noTitle = { foundTitle: false, blocked: false };
+    expect(lookupNotice(noTitle, { title: "Mi taza", image_url: "" })).toBe("No encontramos la foto. Subí una.");
+    expect(lookupNotice(noTitle, { title: "Mi taza", image_url: "https://x.com/a.jpg" })).toBeNull();
   });
 });
 

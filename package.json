@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:db": "node supabase/tests/rls.test.mjs supabase/migrations/0001_init.sql supabase/migrations/0002_my_reservations.sql",
+    "test:db": "node supabase/tests/rls.test.mjs supabase/migrations/0001_init.sql supabase/migrations/0002_my_reservations.sql supabase/migrations/0003_wish_photos.sql supabase/migrations/0004_restrict_my_reservations.sql",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

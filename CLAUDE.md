@@ -25,7 +25,7 @@ npm run build
 npm run lint
 npm run typecheck    # run `npx next typegen` first if PageProps/LayoutProps types are missing
 npm test             # Vitest: scraper parsing, anti-SSRF, and the pure logic in src/**/__tests__
-npm run test:db      # runs all migrations in PGlite (real Postgres in WASM) + 26 RLS/RPC checks
+npm run test:db      # runs all migrations in PGlite (real Postgres in WASM) + RLS/RPC/Storage checks (stubs auth/storage, mirrors Supabase default privileges)
 ```
 Always run lint, typecheck, `npm test` and `npm run test:db` after changes to the respective areas.
 
@@ -33,10 +33,18 @@ Always run lint, typecheck, `npm test` and `npm run test:db` after changes to th
 ```
 supabase/migrations/0001_init.sql          tables, RLS, RPCs (get_shared_wishlist, reserve_item, cancel_reservation)
 supabase/migrations/0002_my_reservations.sql  RPC for the "Regalos" tab
+supabase/migrations/0003_wish_photos.sql   public Storage bucket `wish-photos` + policies (write/list/delete only in own `<uid>/` folder)
+supabase/migrations/0004_restrict_my_reservations.sql  revokes anon EXECUTE on my_reservations()
 supabase/tests/rls.test.mjs                DB security tests (add a case for every policy/RPC change)
 src/proxy.ts                               Next 16 "proxy" (formerly middleware): refreshes session, guards /dashboard and /onboarding
 src/lib/supabase/{server,client,proxy,anon}.ts
-src/lib/scrape.ts                          parseProductHtml (pure, tested) + scrapeProduct (network)
+src/lib/scraper/                           product page reading (see "Scraper" below)
+  index.ts                                 scrapeProduct(url, fetchPage?) — network; fetcher injectable for tests
+  parse-product.ts                         parseProductHtml (pure): title/price/store + best image
+  json-ld.ts                               tolerant JSON-LD parser (repairs raw newlines, trailing commas, \')
+  images.ts                                image candidates from every source + scoring/ranking
+  blocked.ts                               detects anti-bot pages (Akamai, DataDome, Cloudflare, ML, Amazon...)
+  url-title.ts, stores.ts, values.ts       title from URL slug, store names, price/URL/text helpers
 src/lib/safe-fetch.ts                      SSRF-safe fetch (blocks private IPs, validates redirects, timeout, size cap)
 src/lib/og.tsx                             OG image (1200x630) and Instagram story image (1080x1920) via next/og
 src/lib/brand-icon.tsx                     app icon (icon.tsx / apple-icon.tsx), manifest.ts → installable PWA
@@ -77,6 +85,19 @@ Rules: a component has one job; anything stateful lives in a hook; pure logic go
 - All security-definer functions use `set search_path = ''` and explicit grants.
 - `/api/metadata` requires auth (otherwise it is an open proxy). Any server-side fetch of user-supplied URLs must go through `safeFetch`.
 
+## Scraper
+- Image = ranking, not a fallback chain. Every source adds candidates with a base score: JSON-LD Product 100 > store-specific (Amazon `#landingImage`) 95 > microdata 85 > og:image 80 > twitter:image 70 > image_src/meta 60 > loose `<img>` 30. Penalties for logo/icon/background/placeholder words and known-small sizes; SVGs, tracking pixels and `<100px` are dropped. A loose `<img>` only counts if its alt/filename names the product. Same URL from several declared sources gets a small bonus (`<img>` doesn't count as a declaration).
+- Never skip JSON-LD because `JSON.parse` failed: many stores (Dyson) emit invalid JSON. `parseJsonLd` repairs it.
+- Anti-bot pages are detected (`detectBlock`) and NOT parsed; the API returns `blocked: true` with the title from the URL slug and the original link. Signatures must be specific to the challenge page: Cloudflare/DataDome/PerimeterX scripts also appear on normal pages. Only pages <100KB are checked.
+- We do not bypass bot protection (no stealth browsers, proxy rotation, CAPTCHA solving or crawler UA spoofing). Blocked stores need official APIs or a photo from the user.
+- Real HTML fixtures live in `src/lib/scraper/__tests__/fixtures/`. When a store breaks, save a trimmed copy of its page there and add a case.
+
+## Photos uploaded by the person
+- When the store blocks or has no photo, the add/edit sheet asks for a photo (`lookupNotice`, derived on every render from the lookup outcome + current draft). The photo tile in the preview is always tappable: "Subir foto" / camera badge to change it (also fixes a wrong scraped photo).
+- Client resizes to JPEG (max 1600px, white background) and uploads straight to Storage (`usePhotoUpload`), path `<uid>/<uuid>.jpg`. Bucket limits (5 MB, jpeg/png/webp) and RLS enforce it server-side.
+- An uploaded photo always beats the store's (`applyMetadata(..., { keepImage })`). Submit is disabled while reading the link or uploading.
+- `updateWish`/`deleteWish` remove the replaced/deleted photo if it's the user's own (`ownPhotoPath`). Photos uploaded and then abandoned (sheet closed without saving) stay orphaned: a cleanup job is pending.
+
 ## Single list (app-level, no DB change)
 - The schema still allows many wishlists per owner. The app uses one "default" list: `features/wishes/data/default-wishlist.ts`.
 - Created as `{ title: "Mis deseos", visibility: "public" }` at onboarding (`createProfile`) and lazily on the first `addWish`. Reads never create it.
@@ -115,7 +136,8 @@ Tokens live in `@theme` in `src/app/globals.css`. Reuse tokens and utilities; do
 Priority, quantity, occasion, event date, list visibility and bio. Deleted routes: `/dashboard/lists/[id]`.
 
 ## Setup status
-- Not yet connected to a real Supabase project. Steps are in README.md (run both migrations, add `{{ .Token }}` to the Magic Link email template, set URL config, fill `.env.local`).
+- Supabase project `whisly` (ref `pwshqxoxywovjkrxzvso`, us-east-1) is connected in `.env.local`. 0001/0002 were run in the SQL Editor, so they don't appear in the migration history; 0003 (`wish_photos`) and 0004 (`restrict_my_reservations`) were applied through the Supabase MCP on 2026-12-17. Setup steps for a new project are in README.md (run the four migrations, add `{{ .Token }}` to the Magic Link email template, set URL config, fill `.env.local`).
+- Supabase grants EXECUTE on every new `public` function to `anon`/`authenticated`/`service_role` (default privileges), so `revoke ... from public` does NOT close a function to anon: revoke from `anon` explicitly. `test:db` mirrors these default privileges and has a guard: only `get_shared_wishlist`, `reserve_item` and `cancel_reservation` may be SECURITY DEFINER + executable by anon. A new anon RPC must be added to `ANON_RPCS` on purpose.
 - Only tested against a mocked Supabase API plus PGlite for SQL.
 
 ## Known limitations / roadmap
