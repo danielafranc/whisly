@@ -22,9 +22,9 @@ export function TabBar({ action }: { action?: React.ReactNode }) {
       />
       <nav
         aria-label="Navegación principal"
-        className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-xl gap-2.5 px-5 pb-[max(28px,env(safe-area-inset-bottom))]"
+        className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-xl justify-center gap-2.5 px-5 pb-[max(28px,env(safe-area-inset-bottom))]"
       >
-        <div className="glass-night flex h-16 flex-1 items-center justify-around rounded-full p-1.5">
+        <div className="glass-night flex h-16 items-center gap-3 rounded-full p-1.5">
           {TABS.map((tab) => (
             <TabBarLink key={tab.href} href={tab.href} label={tab.label} icon={tab.icon} active={tab.isActive(pathname)} />
           ))}
