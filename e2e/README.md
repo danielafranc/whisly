@@ -1,0 +1,78 @@
+# Tests end-to-end (Playwright)
+
+Prueban la app de verdad, en un teléfono emulado (Chromium, Pixel 7), contra la app que corre en `npm run dev` y el Supabase de `.env.local`.
+
+| Archivo | Qué prueba |
+|---|---|
+| `journey.spec.ts` | El recorrido completo: Sofi (cuenta nueva) entra con el código del mail, elige su @usuario, agrega un producto pegando el link y subiendo una foto, lo comparte, crea la imagen para la historia de Instagram (se revisa que sea 1080×1920 y que tenga la foto), una invitada sin cuenta y Lucas (otra cuenta) abren su link y ven el producto. También revisa la vista previa del link (WhatsApp, mensajes). |
+| `auth.spec.ts` | Pantallas privadas → login con `?next=`, código correcto/incorrecto, link mágico válido/inválido, cerrar sesión |
+| `wishes.spec.ts` | Editar y borrar un deseo |
+| `reservations.spec.ts` | Reservas: otros invitados ven "Reservado", **la dueña no ve nada**, la reserva queda en la cuenta de quien regala, deshacer; reserva sin cuenta |
+| `share.spec.ts` | "Historia" descarga la imagen si el navegador no comparte archivos; 404 de una lista que no existe |
+
+## Puesta en marcha (una vez)
+
+1. `npm install` y `npx playwright install chromium`.
+2. Supabase → **Project Settings → API Keys → Secret keys**: crear o copiar una y guardarla en `.env.e2e.local` (no se sube a git):
+   ```bash
+   SUPABASE_SECRET_KEY=sb_secret_...
+   ```
+   Sirve también la `service_role` vieja (`SUPABASE_SERVICE_ROLE_KEY=...`). La usan **solo los tests** (para crear cuentas de prueba y pedir códigos de ingreso); la app nunca la carga.
+3. `.env.local` como siempre (URL + publishable key).
+
+## Correr
+
+```bash
+npm run test:e2e                              # todo (arranca npm run dev si no está corriendo)
+npx playwright test e2e/journey.spec.ts       # solo el recorrido principal
+npx playwright test --headed                  # mirando el navegador
+npm run test:e2e:report                       # reporte HTML con pasos, capturas y trazas
+node e2e/summarize.mjs                        # resumen corto de la última corrida
+```
+
+Las imágenes generadas quedan en `test-results/e2e/<test>/` (`instagram-story.png`, `link-preview.png`) aunque el test pase.
+
+## CI: nada llega a producción sin pasar los tests
+
+`.github/workflows/ci.yml` corre en cada PR y en cada push a `main`, con dos checks:
+
+- **Checks**: lint, typecheck, `npm test` y `npm run test:db` (no necesita secretos).
+- **E2E**: build de producción en la máquina de GitHub (`next build` + `next start`) y esta suite contra ella.
+
+Dos candados, para que no dependa de acordarse:
+
+- **GitHub** no deja mergear un PR a `main` si alguno está en rojo.
+- **Vercel** construye el deploy de producción igual, pero no lo pone en tu dominio hasta que los dos checks del commit de `main` estén en verde. Si fallan, sigue online la versión anterior.
+
+GitHub Actions es gratis en repos públicos. En repos privados del plan Free no hay rulesets: ahí el candado es solo el de Vercel.
+
+### Configuración (una vez)
+
+1. **Supabase de prueba.** Crear otro proyecto (el plan gratis permite dos), por ejemplo `wishly-e2e`, y correr todas las migraciones de `supabase/migrations/` en el SQL Editor, en orden. No hace falta tocar el template del mail ni las URLs: los tests no mandan mails. Así la clave secreta que guarda GitHub no sirve para tocar cuentas reales.
+2. **Secretos en GitHub** (repo → Settings → Secrets and variables → Actions → New repository secret), con los datos del proyecto de prueba:
+   - `E2E_SUPABASE_URL`
+   - `E2E_SUPABASE_PUBLISHABLE_KEY`
+   - `E2E_SUPABASE_SECRET_KEY`
+3. **Abrir un PR** y esperar que **Checks** y **E2E** terminen en verde: GitHub y Vercel solo dejan elegir checks que ya corrieron alguna vez.
+4. **Ruleset en GitHub** (repo → Settings → Rules → Rulesets → New branch ruleset): apuntar a la rama por defecto, activar *Require a pull request before merging* y *Require status checks to pass*, y agregar `Checks` y `E2E`.
+5. **Deployment Checks en Vercel** (Project → Settings → Deployment Checks, [docs](https://vercel.com/docs/deployment-checks)): agregar `Checks` y `E2E`.
+
+### Cuando algo falla
+
+- En la corrida (pestaña Actions) el **Summary** muestra qué test falló y en qué paso.
+- El artifact **`e2e-report`** trae el reporte HTML, las capturas y las imágenes generadas (historia de Instagram, vista previa del link). Se descomprime y se abre `playwright-report/index.html`, o se le pasa la carpeta `test-results/` al agente.
+- Los PRs desde forks no reciben secretos: su E2E se saltea, y corre igual en el push a `main` antes de publicar.
+- Para probar el modo CI en tu máquina: `npm run build` y después `CI=1 npm run test:e2e` (usa `next start` en vez de `next dev`).
+
+## El agente
+
+`.claude/agents/e2e-tester.md` es un subagente de Claude Code que corre todo esto, mira las imágenes y las capturas de los fallos, y devuelve un diagnóstico con el archivo y la línea probables. En Claude Code alcanza con pedir *"usá el agente e2e-tester"*.
+
+## Cómo funciona (y qué no está cubierto)
+
+- **Ingreso sin bandeja de entrada.** El test escribe el mail y el código en las pantallas reales. Lo único que se intercepta es el pedido "mandame el código" (`/auth/v1/otp`), así no sale ningún mail (el SMTP de Supabase tiene un límite muy bajo y los rebotes perjudican al proyecto). El código lo genera Supabase con `auth.admin.generateLink` y se verifica igual que uno del mail. No queda cubierto que el mail llegue ni el template.
+- **Hoja de compartir e Instagram.** `navigator.share`, `navigator.canShare` y el portapapeles se reemplazan por versiones que anotan lo que reciben (`support/device.ts`). Se verifica exactamente lo que se le pasaría a Instagram: el PNG y el link copiado para el sticker "Enlace". No se abre Instagram.
+- **Lectura del link.** `/api/metadata` responde con datos fijos dentro del navegador, para no depender de Zara/Amazon ni de su anti-bot. El scraper real se prueba con HTML guardado en `src/lib/scraper/__tests__/`.
+- **Datos.** Cada test crea sus cuentas (`wishly-e2e+…@example.com`) por API y las borra al terminar, con sus fotos de Storage. Si una corrida se corta, la siguiente borra las que tengan más de una hora. Si Supabase rechaza `example.com`, usá otro dominio con `E2E_EMAIL_DOMAIN` (nunca se le manda nada).
+- **Supabase local** (`supabase start`) también funciona, pero `safeFetch` bloquea IPs privadas a propósito: las imágenes generadas no pueden traer fotos de ese Storage y ese chequeo se saltea.
+- `E2E_BASE_URL` apunta a otro servidor (por ejemplo un preview de Vercel). Ojo: las cuentas se crean en el Supabase de `.env.local`, que tiene que ser el mismo que usa ese servidor.
