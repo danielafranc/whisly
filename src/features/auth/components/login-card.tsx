@@ -36,7 +36,12 @@ export function LoginCard() {
           error={signIn.error}
         />
       ) : (
-        <CodeStep onSubmit={signIn.verifyCode} pending={signIn.pending} error={signIn.error} />
+        <CodeStep
+          email={signIn.email.trim()}
+          onSubmit={signIn.verifyCode}
+          pending={signIn.pending}
+          error={signIn.error}
+        />
       )}
     </AuthCard>
   );

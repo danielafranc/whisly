@@ -1,28 +1,29 @@
-/**
- * Genera la imagen para historias de Instagram (/l/<shareId>/story) y la
- * abre en la hoja de compartir del celular; en desktop la descarga.
- * El link queda copiado para pegarlo en el sticker "Enlace".
- */
-export async function shareStoryImage({ shareId, link, title }: { shareId: string; link: string; title: string }) {
-  const response = await fetch(`/l/${shareId}/story`);
+/** Genera la imagen para historias de Instagram (/l/<shareId>/story). */
+export async function fetchStoryImage(shareId: string, signal?: AbortSignal) {
+  const response = await fetch(`/l/${shareId}/story`, { signal });
   if (!response.ok) throw new Error("story_failed");
-
   const blob = await response.blob();
-  const file = new File([blob], `wishlist-${shareId}.png`, { type: "image/png" });
-  await navigator.clipboard.writeText(link).catch(() => {});
-
-  if (navigator.canShare?.({ files: [file] })) {
-    // Si la persona cancela la hoja de compartir no es un error
-    await navigator.share({ files: [file], title }).catch(() => {});
-    return;
-  }
-  downloadBlob(blob, file.name);
+  return new File([blob], `wishlist-${shareId}.png`, { type: "image/png" });
 }
 
-function downloadBlob(blob: Blob, filename: string) {
+export function canShareFile(file: File) {
+  return typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
+}
+
+export async function shareFile(file: File, title: string) {
+  try {
+    await navigator.share({ files: [file], title });
+    return true;
+  } catch (error) {
+    // Si la persona cancela la hoja de compartir no es un error
+    return error instanceof DOMException && error.name === "AbortError";
+  }
+}
+
+export function downloadFile(file: File) {
   const anchor = document.createElement("a");
-  anchor.href = URL.createObjectURL(blob);
-  anchor.download = filename;
+  anchor.href = URL.createObjectURL(file);
+  anchor.download = file.name;
   anchor.click();
   URL.revokeObjectURL(anchor.href);
 }

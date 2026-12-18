@@ -53,6 +53,7 @@
   --animate-sheet-up: sheet-up 420ms var(--ease-ios);
   --animate-fade-in: fade-in 260ms ease-out;
   --animate-pop: pop 380ms var(--ease-spring);
+  --animate-toast-in: toast-in 460ms var(--ease-spring);
 
   @keyframes sheet-up {
     from {
@@ -77,6 +78,16 @@
     }
     100% {
       transform: scale(1);
+      opacity: 1;
+    }
+  }
+  @keyframes toast-in {
+    from {
+      transform: translateY(-140%) scale(0.9);
+      opacity: 0;
+    }
+    to {
+      transform: translateY(0) scale(1);
       opacity: 1;
     }
   }
@@ -227,6 +238,7 @@
   height: 56px;
   padding-inline: 6px;
   border-radius: 9999px;
+  overflow: hidden;
   transition: box-shadow 150ms;
   &:focus-within {
     box-shadow: 0 0 0 2px var(--color-ink);
@@ -239,8 +251,14 @@
   background: transparent;
   color: var(--color-ink);
   outline: none;
+  text-overflow: ellipsis;
   &::placeholder {
     color: #7a7584;
+  }
+  /* The autofill background is !important, so delay its transition to keep it hidden */
+  &:autofill {
+    -webkit-text-fill-color: var(--color-ink);
+    transition: background-color 600000s 0s;
   }
 }
 

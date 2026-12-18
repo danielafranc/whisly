@@ -164,5 +164,25 @@ ok(deletedByB.length === 0, "otra persona no puede borrar fotos ajenas");
 const deletedByA = (await as(A, () => db.query(`delete from storage.objects where name = $1 returning id`, [`${A}/vestido.jpg`]))).rows;
 ok(deletedByA.length === 1, "la dueña borra su foto");
 
+const C = "00000000-0000-0000-0000-00000000000c";
+const D = "00000000-0000-0000-0000-00000000000d";
+await db.exec(`
+  insert into auth.users values ('${C}'), ('${D}');
+  insert into profiles (id, username, display_name) values ('${C}', 'vieja', 'Cuenta vieja'), ('${D}', 'reservada', 'Privada');
+  insert into wishlists (owner_id, title, visibility, created_at) values
+    ('${C}', 'Primera', 'unlisted', now() - interval '2 days'),
+    ('${C}', 'Segunda', 'unlisted', now() - interval '1 day'),
+    ('${D}', 'Secreta', 'private', now() - interval '2 days'),
+    ('${D}', 'Con link', 'unlisted', now() - interval '1 day');
+`);
+const defaultListMigration = process.argv.slice(2).findIndex((f) => f.includes("0005_default_list_public"));
+await db.exec(migrations[defaultListMigration]);
+const visibilities = async (owner) =>
+  (await db.query(`select visibility from wishlists where owner_id = $1 order by created_at`, [owner])).rows.map((r) => r.visibility);
+ok(JSON.stringify(await visibilities(C)) === JSON.stringify(["public", "unlisted"]), "0005: la lista más vieja de una cuenta sin lista pública queda pública");
+ok(JSON.stringify(await visibilities(D)) === JSON.stringify(["private", "unlisted"]), "0005: si la más vieja es privada, no se publica nada");
+const listsA = (await db.query(`select id, visibility from wishlists where owner_id = $1`, [A])).rows;
+ok(listsA.find((l) => l.id === unlisted.id)?.visibility === "unlisted", "0005: no toca a quien ya tiene una lista pública");
+
 console.log(failures ? `\n${failures} FALLAS` : "\nTodo OK");
 process.exit(failures ? 1 : 0);

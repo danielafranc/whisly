@@ -191,7 +191,7 @@ export async function renderStoryImage(shareId: string) {
           flexDirection: "column",
           alignItems: "center",
           background: BG,
-          padding: "150px 80px 170px",
+          padding: "150px 80px 230px",
           fontFamily: "Inter",
           color: C.ink,
         }}
@@ -231,32 +231,31 @@ export async function renderStoryImage(shareId: string) {
           {list.wishlist.title}
         </div>
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 34, width: 900, justifyContent: "center", marginTop: 70 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 34, width: 900, justifyContent: "center", marginTop: 56 }}>
           {grid.map((src, i) => (
             <div key={i} style={{ display: "flex", transform: `rotate(${[-3, 2, 2, -2][i]}deg)` }}>
-              <Tile src={src} size={400} />
+              <Tile src={src} size={350} />
             </div>
           ))}
         </div>
 
+        <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: "auto", fontSize: 40, fontWeight: 700 }}>
+          <Bow size={50} />
+          Mirá mi wishlist
+        </div>
         {/* Zona libre para el sticker de "Enlace" */}
         <div
           style={{
             display: "flex",
-            alignItems: "center",
-            gap: 14,
-            marginTop: "auto",
-            padding: "26px 48px",
+            width: 880,
+            height: 200,
+            marginTop: 24,
             borderRadius: 999,
-            background: "white",
-            fontSize: 38,
-            fontWeight: 700,
+            background: "rgba(255,255,255,0.72)",
+            border: "4px dashed #d8cde6",
             boxShadow: "0 20px 40px -24px rgba(52,40,80,0.35)",
           }}
-        >
-          <Bow size={48} />
-          Mirá mi wishlist
-        </div>
+        />
       </div>
     ),
     { width: 1080, height: 1920, fonts },

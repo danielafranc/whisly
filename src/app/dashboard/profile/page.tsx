@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DecorOrb } from "@/components/brand/decor-orb";
-import { getMyGifts } from "@/features/gifts/data/my-gifts";
 import { ProfileHeader } from "@/features/profile/components/profile-header";
 import { ProfileLinkCard } from "@/features/profile/components/profile-link-card";
 import { SettingsList } from "@/features/profile/components/settings-list";
@@ -14,7 +13,7 @@ export const metadata: Metadata = { title: "Perfil" };
 
 async function Profile() {
   const { supabase, profile } = await requireProfile();
-  const [wishes, gifts] = await Promise.all([countMyWishes(supabase, profile.id), getMyGifts(supabase)]);
+  const wishes = await countMyWishes(supabase, profile.id);
 
   return (
     <>
@@ -25,10 +24,7 @@ async function Profile() {
           displayName={profile.display_name}
           shareId={wishes.wishlist?.share_id ?? null}
         />
-        <div className="grid grid-cols-2 gap-2.5">
-          <StatCard value={wishes.count} label={pluralize(wishes.count, "deseo")} />
-          <StatCard value={gifts.length} label={pluralize(gifts.length, "regalo")} />
-        </div>
+        <StatCard value={wishes.count} label={pluralize(wishes.count, "deseo")} />
         <SettingsList displayName={profile.display_name} />
       </div>
     </>
