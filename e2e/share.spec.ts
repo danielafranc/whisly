@@ -4,13 +4,18 @@ import { expect, test } from "./support/fixtures";
 import { keepImage, pngSize } from "./support/images";
 
 test.describe("compartir", () => {
-  test("si el navegador no comparte archivos, \"Historia\" descarga la imagen", async ({ users, openDevice }, testInfo) => {
+  test("si el navegador no comparte archivos, la historia ofrece descargar la imagen", async ({ users, openDevice }, testInfo) => {
     const user = await users.create("Pau", { wishes: [{ title: "Libro de cocina" }] });
     const phone = await openDevice("sin-compartir-archivos", { canShareFiles: false });
     await signInWithMagicLink(phone, user.email, "/dashboard/profile");
 
-    const download = phone.waitForEvent("download");
     await phone.getByRole("region", { name: "Tu link" }).getByRole("button", { name: "Historia" }).click();
+    const storySheet = phone.getByRole("dialog", { name: "Tu historia" });
+    const downloadButton = storySheet.getByRole("button", { name: "Descargar imagen" });
+    await expect(downloadButton).toBeVisible();
+    await expect(storySheet.getByRole("button", { name: "Compartir en Instagram" })).toHaveCount(0);
+    const download = phone.waitForEvent("download");
+    await downloadButton.click();
     const file = await download;
     expect(file.suggestedFilename()).toBe(`wishlist-${user.shareId}.png`);
 

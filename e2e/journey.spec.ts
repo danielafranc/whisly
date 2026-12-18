@@ -105,17 +105,29 @@ test("de punta a punta: ingresar, agregar un deseo, compartirlo en Instagram y q
     const shareId = await findShareId(owner.id);
     expect(shareId, "el onboarding tiene que crear la lista pública").toMatch(/^[0-9a-f]{12}$/);
 
-    const before = await shareCount(page);
+    // "Historia" copia el link (para el sticker "Enlace" de Instagram) y abre la vista previa
+    const copiesBefore = await page.evaluate(() => window.__e2e.clipboard.length);
     await linkCard.getByRole("button", { name: "Historia" }).click();
+    await expect.poll(() => page.evaluate(() => window.__e2e.clipboard.length)).toBeGreaterThan(copiesBefore);
+    sharedLink = (await lastCopied(page)) ?? "";
+    expect(sharedLink).toBe(profileUrl);
+
+    const storySheet = page.getByRole("dialog", { name: "Tu historia" });
+    const preview = storySheet.getByRole("img", { name: `Los deseos de ${owner.displayName}` });
+    await expect(preview).toBeVisible();
+    await expect
+      .poll(() => preview.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), {
+        message: "la vista previa de la historia tiene que cargar",
+      })
+      .toBe(true);
+
+    const before = await shareCount(page);
+    await storySheet.getByRole("button", { name: "Compartir en Instagram" }).click();
     const share = await nextShare(page, before);
     expect(share.files).toHaveLength(1);
     expect(share.files[0]).toMatchObject({ name: `wishlist-${shareId}.png`, type: "image/png" });
+    expect(share.title).toBe(`Los deseos de ${owner.displayName}`);
     story = share.files[0].bytes;
-
-    // El link queda copiado para pegarlo en el sticker "Enlace" de Instagram
-    sharedLink = (await lastCopied(page)) ?? "";
-    expect(sharedLink).toBe(profileUrl);
-    await expect(linkCard.getByRole("button", { name: "Historia" })).toBeEnabled();
   });
 
   await test.step("5. La imagen de la historia está bien armada (1080×1920, con la foto del producto)", async () => {
@@ -127,7 +139,8 @@ test("de punta a punta: ingresar, agregar un deseo, compartirlo en Instagram y q
       return;
     }
     const coverage = await colorCoverage(page, story, PRODUCT_COLOR);
-    expect(coverage, "la foto del producto tiene que aparecer en la historia").toBeGreaterThan(0.03);
+    // La foto ocupa ~4% de la imagen (una baldosa de 350px); un placeholder da 0
+    expect(coverage, "la foto del producto tiene que aparecer en la historia").toBeGreaterThan(0.02);
   });
 
   await test.step("6. Una invitada (sin cuenta) abre el link y ve el deseo de Sofi", async () => {

@@ -32,7 +32,7 @@ You are the QA agent for Wishly, a mobile-first wishlist app (Next.js 16 + Supab
 
 Find them with `find test-results/e2e -name '*.png' -not -name '*failed*'` and open each one with Read.
 
-- `instagram-story.png` (1080×1920): lilac-to-pink gradient background; a round avatar with the owner's initials inside a pink ring; `@e2e_…` username; the serif italic title "Mis deseos"; a 2×2 grid of tilted white tiles where the first tile shows a solid blue square (the test's product photo) and the rest show a faint bow; a white pill "Mirá mi wishlist" at the bottom with empty space above it for Instagram's link sticker.
+- `instagram-story.png` (1080×1920): lilac-to-pink gradient background; a round avatar with the owner's initials inside a pink ring; `@e2e_…` username; the serif italic title "Mis deseos"; a 2×2 grid of tilted white tiles where the first tile shows a solid blue square (the test's product photo) and the rest show a faint bow; "Mirá mi wishlist" with the bow near the bottom, and under it a wide, empty, dashed white capsule (the spot for Instagram's link sticker).
 - `link-preview.png` (1200×630, the WhatsApp / Instagram DM preview): "Wishly" with the bow, "La wishlist de Sofi Prueba", "Mis deseos", a dark "1 deseo" pill with the host, and three tiles on the right with the blue photo.
 - `story-download.png`: same layout as the story; it comes from the desktop download fallback.
 

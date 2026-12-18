@@ -20,7 +20,7 @@ async function reserve(page: Page, giverName: string) {
 }
 
 test.describe("reservas (la dueña nunca se entera)", () => {
-  test("un amigo con cuenta reserva: los demás lo ven, la dueña no, y aparece en sus Regalos", async ({
+  test("un amigo con cuenta reserva: los demás lo ven, la dueña no, y queda en su cuenta", async ({
     page,
     users,
     openDevice,
@@ -56,10 +56,12 @@ test.describe("reservas (la dueña nunca se entera)", () => {
       await expect(ownerPhone.getByRole("dialog", { name: "Deseo" }).getByText(/Ya lo reservaron|Lo regalás vos/)).toHaveCount(0);
     });
 
-    await test.step("El regalo aparece en la pestaña Regalos de Tomi", async () => {
-      await page.goto("/dashboard/gifts");
-      await expect(page.getByRole("heading", { name: "Para Ana" })).toBeVisible();
-      await expect(page.getByRole("link", { name: "Ver deseos" })).toHaveAttribute("href", `/l/${owner.shareId}`);
+    await test.step("La reserva queda en la cuenta de Tomi (la ve desde otro teléfono)", async () => {
+      // Teléfono nuevo: sin el token en localStorage, la reserva sale de su cuenta
+      const otherPhone = await openDevice("tomi-otro-telefono");
+      await signInWithMagicLink(otherPhone, friend.email, sharedLink);
+      await wishRow(otherPhone).getByRole("button", { name: WISH }).click();
+      await expect(otherPhone.getByRole("dialog", { name: "Deseo" }).getByText("Lo regalás vos")).toBeVisible();
     });
 
     await test.step("Tomi deshace la reserva y el deseo vuelve a estar libre", async () => {

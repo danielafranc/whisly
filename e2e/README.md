@@ -7,7 +7,7 @@ Prueban la app de verdad, en un teléfono emulado (Chromium, Pixel 7), contra la
 | `journey.spec.ts` | El recorrido completo: Sofi (cuenta nueva) entra con el código del mail, elige su @usuario, agrega un producto pegando el link y subiendo una foto, lo comparte, crea la imagen para la historia de Instagram (se revisa que sea 1080×1920 y que tenga la foto), una invitada sin cuenta y Lucas (otra cuenta) abren su link y ven el producto. También revisa la vista previa del link (WhatsApp, mensajes). |
 | `auth.spec.ts` | Pantallas privadas → login con `?next=`, código correcto/incorrecto, link mágico válido/inválido, cerrar sesión |
 | `wishes.spec.ts` | Editar y borrar un deseo |
-| `reservations.spec.ts` | Reservas: otros invitados ven "Reservado", **la dueña no ve nada**, aparece en Regalos, deshacer; reserva sin cuenta |
+| `reservations.spec.ts` | Reservas: otros invitados ven "Reservado", **la dueña no ve nada**, la reserva queda en la cuenta de quien regala, deshacer; reserva sin cuenta |
 | `share.spec.ts` | "Historia" descarga la imagen si el navegador no comparte archivos; 404 de una lista que no existe |
 
 ## Puesta en marcha (una vez)
@@ -48,7 +48,7 @@ GitHub Actions es gratis en repos públicos. En repos privados del plan Free no 
 
 ### Configuración (una vez)
 
-1. **Supabase de prueba.** Crear otro proyecto (el plan gratis permite dos), por ejemplo `wishly-e2e`, y correr las cuatro migraciones en el SQL Editor, en orden. No hace falta tocar el template del mail ni las URLs: los tests no mandan mails. Así la clave secreta que guarda GitHub no sirve para tocar cuentas reales.
+1. **Supabase de prueba.** Crear otro proyecto (el plan gratis permite dos), por ejemplo `wishly-e2e`, y correr todas las migraciones de `supabase/migrations/` en el SQL Editor, en orden. No hace falta tocar el template del mail ni las URLs: los tests no mandan mails. Así la clave secreta que guarda GitHub no sirve para tocar cuentas reales.
 2. **Secretos en GitHub** (repo → Settings → Secrets and variables → Actions → New repository secret), con los datos del proyecto de prueba:
    - `E2E_SUPABASE_URL`
    - `E2E_SUPABASE_PUBLISHABLE_KEY`
