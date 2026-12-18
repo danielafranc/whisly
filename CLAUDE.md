@@ -35,6 +35,7 @@ supabase/migrations/0001_init.sql          tables, RLS, RPCs (get_shared_wishlis
 supabase/migrations/0002_my_reservations.sql  RPC for the "Regalos" tab
 supabase/migrations/0003_wish_photos.sql   public Storage bucket `wish-photos` + policies (write/list/delete only in own `<uid>/` folder)
 supabase/migrations/0004_restrict_my_reservations.sql  revokes anon EXECUTE on my_reservations()
+supabase/migrations/0005_default_list_public.sql  data fix: makes the default list of pre-redesign accounts public
 supabase/tests/rls.test.mjs                DB security tests (add a case for every policy/RPC change)
 src/proxy.ts                               Next 16 "proxy" (formerly middleware): refreshes session, guards /dashboard and /onboarding
 src/lib/supabase/{server,client,proxy,anon}.ts
@@ -53,7 +54,7 @@ src/lib/{auth,cn,format,validation}.ts     requireUser/requireProfile, class joi
 src/app/                                   routes only: thin pages that compose feature components
   login, onboarding                        auth + choose @username
   dashboard/layout.tsx                     app shell: AddWishProvider + TabBar (+ island) + AddWishSheet
-  dashboard/page.tsx (Mis deseos), gifts/ (Regalos), profile/ (Perfil)
+  dashboard/page.tsx (Mis deseos), profile/ (Perfil)
   l/[shareId]/                             shared list by share id (+ opengraph-image.tsx, story/route.ts)
   u/[username]/                            shared list by username (the link people share) (+ opengraph-image.tsx)
 
@@ -71,7 +72,6 @@ src/features/<domain>/                     one folder per domain:
   shared-list   guest view of a list + reservation flow
   sharing       ShareButton, StoryButton, LinkPill, URL helpers
   profile       Perfil tab + createProfile/updateProfile/signOut
-  gifts         Regalos tab (my reservations grouped by person)
   auth, onboarding, landing
 ```
 Rules: a component has one job; anything stateful lives in a hook; pure logic goes in `lib/` with a test next to it in `__tests__/`; files in `data/` start with `import "server-only"`; `"use server"` files export only async functions (so schemas live in `schema.ts`).
@@ -102,8 +102,13 @@ Rules: a component has one job; anything stateful lives in a hook; pure logic go
 ## Single list (app-level, no DB change)
 - The schema still allows many wishlists per owner. The app uses one "default" list: `features/wishes/data/default-wishlist.ts`.
 - Created as `{ title: "Mis deseos", visibility: "public" }` at onboarding (`createProfile`) and lazily on the first `addWish`. Reads never create it.
-- Default = oldest `public` list, else oldest list (`pickDefaultWishlist`, tested). Accounts from before the redesign keep working.
+- Default = oldest `public` list, else oldest list (`pickDefaultWishlist`, tested). Accounts from before the redesign had only `unlisted` lists, so `/u/username` showed them empty; 0005 makes their default list public.
 - It must be `public` so `/u/username` can show it through RLS. `/l/[shareId]` still works and renders the same view.
+
+## Sharing
+- The shared link is always `/u/username`. Compartir uses the native share sheet and falls back to copying (with a `Toast`).
+- Historia copies the link right on tap (clipboard needs the user gesture), then opens a sheet with the story image preview. On phones the button calls `navigator.share({ files })` and Instagram appears in the share sheet; on desktop it downloads the PNG. A web page can't open Instagram Stories directly (that needs a native app and a Facebook App ID).
+- The story image (`renderStoryImage` in `src/lib/og.tsx`) leaves an 880x200 slot at the bottom for Instagram's link sticker, which is bigger than it looks.
 
 ## Next.js 16 gotchas (learned the hard way)
 - Cache Components: any page reading cookies/params must render that part inside `<Suspense>`. Pattern used everywhere: sync page component → `<Suspense fallback={skeleton}>` → async inner component.
@@ -118,26 +123,27 @@ Tokens live in `@theme` in `src/app/globals.css`. Reuse tokens and utilities; do
 - Colors: `pearl` (background, with lilac/blush/haze glows on `body`), `night` (dark surfaces: tab bar, primary pill, "+" island), `ink`/`ink-2`/`ink-3` (text), `fill`, `sep`, `tile` (image placeholders), `orb`/`orb-light`/`orb-deep` (the only pink: the orb gradient), `reserved`/`reserved-ink`, `danger`/`danger-soft`.
 - Utilities: `large-title`, `serif-soft`, `glass` (light frosted card), `glass-night` (tab bar), `card`, `lift`, `bg-orb`, `bg-orb-decor`, `tone-{lilac,sky,peach,blush}` (pastel fills picked by `toneFor(seed)`), `pressable` (tap bounce), `pill-field`, `bare-input`, `skeleton`.
 - Pink is an accent, never a surface: it shows up only as the orb (inside pills, active tab, avatar ring, decor).
-- Building blocks: `PillButton`/`PillLink` (variants dark | light | outline | glass, optional orb at start or end), `PillField`, `TextAreaField`, `IconButton` (needs `label`), `Sheet` (floating inset panel, X button, swipe down, Escape, tap outside). Every add/edit/reserve flow is a `Sheet`.
+- Building blocks: `PillButton`/`PillLink` (variants dark | light | outline | glass, optional orb at start or end), `PillField`, `TextAreaField`, `IconButton` (needs `label`), `ActionTile` (icon above label, used for Compartir / Historia), `Toast` (top notice above sheets, e.g. "Link copiado"), `Sheet` (floating inset panel, X button, swipe down, Escape, tap outside). Every add/edit/reserve flow is a `Sheet`.
 - Glass is for navigation and summary cards (hero, profile link card), never for list content.
 - No secondary/explanatory text in screens: titles and actions only.
 - Inputs are 17px minimum (prevents iOS zoom on focus).
 - Serif (`serif-soft`) only for brand moments: wordmark, empty states, the shared list title. Everything else is SF/Inter.
 - Logo is a stroke bow (`BowMark`). No emojis in the UI.
 - Light mode only for now.
-- Tab bar: dark glass capsule (Mis deseos / Regalos / Perfil) + a separate "+" island. The island opens the add sheet through `AddWishProvider`/`useAddWish()` (React context, no window events). Adding from another tab navigates back to /dashboard.
+- Tab bar: dark glass capsule sized to its two tabs (Mis deseos with the gift icon / Perfil) + a separate "+" island. The island opens the add sheet through `AddWishProvider`/`useAddWish()` (React context, no window events). Adding from another tab navigates back to /dashboard.
 
 ## Conventions
-- UI copy in Argentine Spanish with voseo. Code comments in Spanish (existing style), identifiers in English.
+- UI copy in Argentine Spanish with voseo. Code (identifiers and comments) in English.
+- **Do not add code comments** unless the logic is genuinely hard to understand without one (a non-obvious workaround, a browser quirk, a security reason). Never comment what the code already says: no restating class names, props or what a line does. When a comment is truly needed, keep it to one short line, in English. Keep the existing comments: when rewriting a file, carry them over and update them if the code they describe changes.
 - Product images use plain `<img>` (any store domain), not `next/image`.
 - Validate every Server Action input with Zod. Errors are returned as `{ error }`, success as `{ ok: true }`.
 - Class names: `cn()` from `src/lib/cn.ts` (simple truthy join, no tailwind-merge). Variant styles keep explicit lookup tables so classes never conflict.
 
 ## Not exposed in the UI after the redesign (columns still exist)
-Priority, quantity, occasion, event date, list visibility and bio. Deleted routes: `/dashboard/lists/[id]`.
+Priority, quantity, occasion, event date, list visibility and bio. Deleted routes: `/dashboard/lists/[id]`, `/dashboard/gifts` (the "Regalos" tab and `features/gifts`; the `my_reservations()` RPC still exists).
 
 ## Setup status
-- Supabase project `whisly` (ref `pwshqxoxywovjkrxzvso`, us-east-1) is connected in `.env.local`. 0001/0002 were run in the SQL Editor, so they don't appear in the migration history; 0003 (`wish_photos`) and 0004 (`restrict_my_reservations`) were applied through the Supabase MCP on 2026-12-17. Setup steps for a new project are in README.md (run the four migrations, add `{{ .Token }}` to the Magic Link email template, set URL config, fill `.env.local`).
+- Supabase project `whisly` (ref `pwshqxoxywovjkrxzvso`, us-east-1) is connected in `.env.local`. 0001/0002 were run in the SQL Editor, so they don't appear in the migration history; 0003 (`wish_photos`) and 0004 (`restrict_my_reservations`) were applied through the Supabase MCP on 2026-12-17. 0005 (`default_list_public`) was applied the same way on 2026-12-18. Setup steps for a new project are in README.md (run the migrations in order, add `{{ .Token }}` to the Magic Link email template, set URL config, fill `.env.local`).
 - Supabase grants EXECUTE on every new `public` function to `anon`/`authenticated`/`service_role` (default privileges), so `revoke ... from public` does NOT close a function to anon: revoke from `anon` explicitly. `test:db` mirrors these default privileges and has a guard: only `get_shared_wishlist`, `reserve_item` and `cancel_reservation` may be SECURITY DEFINER + executable by anon. A new anon RPC must be added to `ANON_RPCS` on purpose.
 - Only tested against a mocked Supabase API plus PGlite for SQL.
 

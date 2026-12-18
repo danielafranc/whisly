@@ -21,7 +21,7 @@ Estilo iOS, limpio y con poco rosa:
 
 - **Base:** fondo perla con brillos suaves lila y rosado, tarjetas blancas, vidrio esmerilado en la navegación y en las tarjetas de resumen, títulos grandes, SF Pro en dispositivos Apple (Inter en el resto).
 - **Acento:** el rosa aparece solo como "orbe" con degradé (dentro de los botones, la pestaña activa, el borde del avatar). Los botones principales son cápsulas oscuras.
-- **Navegación:** tab bar oscura en cápsula (Mis deseos / Regalos / Perfil) más una "isla" con el +. Agregar, editar y reservar se hacen en sheets flotantes (se cierran deslizando, con la X, con Escape o tocando afuera).
+- **Navegación:** tab bar oscura en cápsula (Mis deseos / Perfil) más una "isla" con el +. Agregar, editar y reservar se hacen en sheets flotantes (se cierran deslizando, con la X, con Escape o tocando afuera).
 - **Sin textos secundarios:** cada pantalla muestra títulos y acciones, nada más.
 - **Marca:** moño de línea como logo, serif suave (Fraunces) solo en momentos de marca, y una caja de regalo ilustrada en el login.
 - **Se instala como app:** manifest + ícono; en iPhone, Compartir → "Agregar a inicio" abre sin barra del navegador.
@@ -33,14 +33,14 @@ Estilo iOS, limpio y con poco rosa:
 - **Onboarding**: nombre + `@usuario` único, con sugerencia automática y chequeo de disponibilidad en vivo.
 - **Una sola lista por persona** ("Mis deseos"): se crea sola al terminar el onboarding y se comparte con `/u/usuario`. La base sigue admitiendo varias listas; la app usa siempre la principal.
 - **Agregar deseos pegando el link**: trae nombre, foto, precio, moneda y tienda, y deja sumar "Detalles" (talle, color). Si la tienda bloquea (Amazon suele hacerlo) saca el nombre de la URL y deja completar a mano. También se puede agregar sin link.
-- **Compartir**: hoja nativa del celular (WhatsApp, Instagram, etc.) o copiar el link, **imagen para historias de Instagram** (se descarga o se comparte directo y el link queda copiado para el sticker "Enlace"), y **vista previa linda** (imagen Open Graph) cuando se pega el link en WhatsApp/iMessage.
-- **Pestañas Regalos y Perfil**: Regalos muestra lo que reservaste para otras personas (si reservaste logueada); Perfil muestra tu link, permite editar el nombre y cerrar sesión.
+- **Compartir**: hoja nativa del celular (WhatsApp, Instagram, etc.) o copiar el link, **imagen para historias de Instagram** (al tocar "Historia" el link se copia, aparece la vista previa y se comparte a Instagram desde la hoja del celular o se descarga en la compu; la imagen deja lugar para el sticker "Enlace"), y **vista previa linda** (imagen Open Graph) cuando se pega el link en WhatsApp/iMessage.
+- **Perfil**: muestra tu link, permite editar el nombre y cerrar sesión.
 - **Reservas sorpresa**: "Lo regalo yo" pide solo el nombre. Se puede deshacer desde el mismo navegador (token en `localStorage`) o desde la cuenta si quien regala está logueada.
 
 ## Puesta en marcha
 
 1. Crear un proyecto en [supabase.com](https://supabase.com).
-2. **SQL Editor** → pegar y correr, en orden, `supabase/migrations/0001_init.sql`, `0002_my_reservations.sql`, `0003_wish_photos.sql` (crea el bucket de Storage `wish-photos` para las fotos que suben las personas) y `0004_restrict_my_reservations.sql`.
+2. **SQL Editor** → pegar y correr, en orden, `supabase/migrations/0001_init.sql`, `0002_my_reservations.sql`, `0003_wish_photos.sql` (crea el bucket de Storage `wish-photos` para las fotos que suben las personas), `0004_restrict_my_reservations.sql` y `0005_default_list_public.sql`.
    (O con la CLI: `supabase link` + `supabase db push`.)
 3. **Authentication → Providers → Email**: habilitado.
 4. **Authentication → Email Templates → Magic Link**: agregar el código al mail, por ejemplo:
@@ -80,10 +80,10 @@ src/lib/safe-fetch.ts               fetch con bloqueo de IPs privadas, redirects
 src/lib/og.tsx                      Imágenes de vista previa e historias (next/og)
 src/app/                            Solo rutas: páginas finitas que arman componentes de las features
   login, onboarding                 Entrada y elección de @usuario
-  dashboard                         Mis deseos, Regalos y Perfil (con la tab bar)
+  dashboard                         Mis deseos y Perfil (con la tab bar)
   l/[shareId], u/[username]         Lista compartida (+ opengraph-image y /story)
 src/components/                     Piezas genéricas: ui/ (pills, sheet, campos, íconos), brand/, navigation/, layout/
-src/features/<dominio>/             wishes, shared-list, sharing, profile, gifts, auth, onboarding, landing
+src/features/<dominio>/             wishes, shared-list, sharing, profile, auth, onboarding, landing
                                     cada uno con actions.ts, schema.ts, data/, lib/ (con tests), hooks/, components/
 ```
 

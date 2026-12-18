@@ -9,13 +9,14 @@ import { PillField } from "@/components/ui/pill-field";
 const MIN_CODE_LENGTH = 6;
 
 type CodeStepProps = {
+  email: string;
   onSubmit: (code: string) => void;
   pending: boolean;
   error: string | null;
 };
 
 /** Paso 2 del ingreso: el código que llegó por mail. */
-export function CodeStep({ onSubmit, pending, error }: CodeStepProps) {
+export function CodeStep({ email, onSubmit, pending, error }: CodeStepProps) {
   const [code, setCode] = useState("");
 
   return (
@@ -26,6 +27,9 @@ export function CodeStep({ onSubmit, pending, error }: CodeStepProps) {
         onSubmit(code);
       }}
     >
+      <p className="px-2 text-[15px] text-ink-2">
+        Te mandamos el código a <span className="font-semibold wrap-anywhere text-ink">{email}</span>
+      </p>
       <PillField
         name="code"
         label="Código"
@@ -37,7 +41,7 @@ export function CodeStep({ onSubmit, pending, error }: CodeStepProps) {
         inputMode="numeric"
         pattern="[0-9]{6,10}"
         maxLength={10}
-        className="[&_input]:tracking-[0.2em]"
+        className="[&_input:not(:placeholder-shown)]:tracking-[0.2em]"
         value={code}
         onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
       />

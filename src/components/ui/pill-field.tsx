@@ -20,7 +20,7 @@ export function PillField({ label, icon, trailing, tone = "white", className, ..
   return (
     <div className={cn("pill-field", TONE[tone], className)}>
       <IconChip>{icon}</IconChip>
-      <input aria-label={label} className="bare-input h-full text-[17px]" {...input} />
+      <input aria-label={label} className={cn("bare-input h-full text-[17px]", !trailing && "pr-4")} {...input} />
       {trailing}
     </div>
   );
