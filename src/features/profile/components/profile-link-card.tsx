@@ -19,7 +19,7 @@ export function ProfileLinkCard({ username, displayName, shareId }: ProfileLinkC
     <section aria-label="Tu link" className="glass relative flex flex-col gap-3 rounded-[32px] p-4">
       <LinkPill path={path} />
       <div className="flex gap-2.5">
-        <ShareButton path={path} title={title} className="flex-1" />
+        <ShareButton path={path} title={title} appearance="tile" />
         {shareId && <StoryButton shareId={shareId} path={path} title={title} />}
       </div>
     </section>
