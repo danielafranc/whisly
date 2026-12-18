@@ -2,7 +2,6 @@
 
 import { useEffect } from "react";
 
-/** Llama a `onEscape` cuando se aprieta Escape, solo mientras `active` sea true. */
 export function useEscapeKey(active: boolean, onEscape: () => void) {
   useEffect(() => {
     if (!active) return;

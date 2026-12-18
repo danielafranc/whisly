@@ -1,6 +1,5 @@
 import { GiftIcon, GridIcon, PersonIcon } from "@/components/ui/icons";
 
-/** Pestañas de la app logueada (orden de izquierda a derecha). */
 export const TABS = [
   {
     href: "/dashboard",

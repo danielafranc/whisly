@@ -1,7 +1,6 @@
 import { ProductImage } from "@/components/ui/product-image";
 import type { Wish } from "../types";
 
-/** Tarjeta de un deseo en la grilla: foto + nombre. Tocarla abre la edición. */
 export function WishCard({ wish, onSelect }: { wish: Wish; onSelect: () => void }) {
   return (
     <button

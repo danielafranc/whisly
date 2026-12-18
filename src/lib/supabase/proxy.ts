@@ -4,10 +4,7 @@ import { env } from "@/lib/env";
 
 const PROTECTED_PREFIXES = ["/dashboard", "/onboarding"];
 
-/**
- * Refresca el token de sesión en cada request y hace un chequeo optimista
- * de acceso. La autorización real la hacen RLS y cada página.
- */
+/** Optimistic access check only: RLS and each page do the real authorization. */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
 
@@ -29,7 +26,7 @@ export async function updateSession(request: NextRequest) {
     },
   });
 
-  // Importante: no meter lógica entre createServerClient y getClaims.
+  // Don't add logic between createServerClient and getClaims (Supabase SSR requirement).
   const { data } = await supabase.auth.getClaims();
   const isLoggedIn = Boolean(data?.claims?.sub);
 

@@ -6,11 +6,9 @@ import { profilePath } from "@/features/sharing/lib/urls";
 type ProfileLinkCardProps = {
   username: string;
   displayName: string;
-  /** Sin lista todavía no hay imagen para historias. */
   shareId: string | null;
 };
 
-/** Tarjeta de vidrio con el link para la bio, Compartir e Historia. */
 export function ProfileLinkCard({ username, displayName, shareId }: ProfileLinkCardProps) {
   const path = profilePath(username);
   const title = `Los deseos de ${displayName}`;

@@ -1,9 +1,6 @@
 import type { Gift, GiftGroup } from "../types";
 
-/**
- * Agrupa los regalos por persona (lista), respetando el orden en que llegan
- * (la RPC ya ordena por fecha del evento y reserva más reciente).
- */
+/** Keeps the RPC's order (event date, then newest reservation). */
 export function groupGiftsByPerson(gifts: readonly Gift[]): GiftGroup[] {
   const groups = new Map<string, GiftGroup>();
   for (const gift of gifts) {

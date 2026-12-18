@@ -1,6 +1,5 @@
 import { ImageResponse } from "next/og";
 
-/** Ícono de app: moño blanco de trazo sobre el orbe rosa (estilo ícono iOS). */
 export function renderAppIcon(size: number) {
   return new ImageResponse(
     (

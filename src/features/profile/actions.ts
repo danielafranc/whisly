@@ -9,7 +9,6 @@ import type { ActionState } from "@/lib/types";
 import { firstError } from "@/lib/validation";
 import { createProfileSchema, updateProfileSchema } from "./schema";
 
-/** Crea el perfil y la lista única, y entra a la app. */
 export async function createProfile(_: ActionState, formData: FormData): Promise<ActionState> {
   const { supabase, user } = await requireUser();
   const parsed = createProfileSchema.safeParse(Object.fromEntries(formData));
@@ -21,7 +20,7 @@ export async function createProfile(_: ActionState, formData: FormData): Promise
     return { error: "No pudimos guardar tu perfil. Probá de nuevo." };
   }
 
-  // Si esto fallara no bloquea: la lista se crea sola con el primer deseo
+  // Non-blocking: the list is also created lazily with the first wish
   await getOrCreateDefaultWishlist(supabase, user.id).catch(() => null);
   redirect("/dashboard");
 }

@@ -1,10 +1,7 @@
 import { z } from "zod";
 import { emptyToNull, optionalText, optionalUrl } from "@/lib/validation";
 
-/**
- * Lo que se guarda de un deseo. Prioridad y cantidad no se editan desde la
- * UI: quedan con los valores por defecto de la base (y no se pisan al editar).
- */
+/** Priority and quantity are left out on purpose: edits keep their DB values. */
 export const wishSchema = z.object({
   url: optionalUrl,
   title: z.string().trim().min(1, "Ponele un nombre a tu deseo").max(200, "El nombre es muy largo"),

@@ -8,11 +8,6 @@ import type { WishDraft } from "../types";
 import { usePhotoUpload } from "./use-photo-upload";
 import { useProductLookup } from "./use-product-lookup";
 
-/**
- * Estado del formulario de un deseo: los campos, la lectura del link, la
- * foto propia y el aviso de lo que falta cuando la tienda no deja leer el
- * producto.
- */
 export function useWishDraft(initial: WishDraft) {
   const [draft, setDraft] = useState(initial);
   const [linkError, setLinkError] = useState<string | null>(null);
@@ -25,7 +20,6 @@ export function useWishDraft(initial: WishDraft) {
     setDraft((current) => ({ ...current, [field]: value }));
   }
 
-  /** Lee el producto si el texto es un link nuevo. */
   async function lookupLink(text: string) {
     const url = normalizeUrl(text);
     if (!url) {
@@ -44,7 +38,7 @@ export function useWishDraft(initial: WishDraft) {
       setLinkError(result.error);
       return;
     }
-    // Una foto que subió la persona gana siempre a la de la tienda
+    // A photo the user uploaded always beats the store's
     setDraft((current) =>
       applyMetadata(current, result.meta, { keepImage: photoPathFromUrl(current.image_url, env.supabaseUrl) !== null }),
     );

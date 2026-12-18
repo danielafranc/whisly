@@ -3,13 +3,11 @@
 import { useCallback, useRef, useState } from "react";
 import type { ProductMetadata } from "@/lib/types";
 
-/** `blocked`: la tienda mostró una página anti-bot, lo que hay salió del link. */
 export type LookupResult = { ok: true; meta: ProductMetadata; blocked: boolean } | { ok: false; error: string };
 
-/** Lee foto, nombre y precio de un link de producto vía /api/metadata. */
 export function useProductLookup() {
   const [loading, setLoading] = useState(false);
-  // Si se pegan dos links seguidos, solo vale la respuesta del último
+  // Only the latest request's response counts (e.g. two quick pastes)
   const latestRequest = useRef(0);
 
   const lookup = useCallback(async (url: string): Promise<LookupResult | null> => {

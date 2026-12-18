@@ -1,13 +1,6 @@
 import type * as cheerio from "cheerio";
 import { absoluteUrl, foldText } from "./values";
 
-/**
- * Elegir la foto del producto es un ranking: se juntan candidatas de todas
- * las fuentes de la página, cada una con un puntaje según qué tan confiable
- * es la fuente, se castigan las que parecen logos/fondos/miniaturas, se unen
- * duplicadas y gana la de mayor puntaje.
- */
-
 export type ImageSource = "json-ld" | "store" | "microdata" | "open-graph" | "twitter" | "meta" | "img";
 
 export type ImageCandidate = {
@@ -15,7 +8,7 @@ export type ImageCandidate = {
   source: ImageSource;
   width?: number;
   height?: number;
-  /** alt/title del <img>: sirve para ver si nombra al producto. */
+  /** The <img> alt/title, to check whether it names the product. */
   hint?: string;
 };
 
@@ -33,15 +26,12 @@ const NOT_PRODUCT_PENALTY = 70;
 const SMALL_PENALTY = 20;
 const AGREEMENT_BONUS = 3;
 
-/** Palabras que delatan que la imagen no es la foto del producto. */
 const NOT_PRODUCT =
   /(^|[\W_])(logos?|icons?|favicons?|sprites?|placeholders?|spacers?|blank|badges?|banners?|backgrounds?|bg|no-?image|default-?image|loading|loader|avatars?)([\W_]|$)/i;
 
 const TRACKING_HOSTS = /(^|\.)(facebook\.com|facebook\.net|doubleclick\.net|google-analytics\.com|googletagmanager\.com|bat\.bing\.com)$/i;
 
-// ---------------------------------------------------------------- ranking
-
-/** Palabras del título que sirven para reconocer al producto (sin la tienda: "X | Tienda"). */
+/** Title words that identify the product, without the store suffix ("X | Store"). */
 function titleTokens(title: string | null) {
   if (!title) return [];
   const name = title.split("|")[0];
@@ -60,7 +50,6 @@ function safeDecode(s: string) {
   }
 }
 
-/** Puntaje de una candidata, o null si hay que descartarla. */
 function score(candidate: ImageCandidate, url: URL, tokens: string[]): number | null {
   if (TRACKING_HOSTS.test(url.hostname)) return null;
   if (/\.svg$/i.test(url.pathname)) return null;
@@ -73,7 +62,7 @@ function score(candidate: ImageCandidate, url: URL, tokens: string[]): number | 
   if (NOT_PRODUCT.test(path) || NOT_PRODUCT.test(candidate.hint ?? "")) points -= NOT_PRODUCT_PENALTY;
   if (size > 0 && size < 300) points -= SMALL_PENALTY;
 
-  // Un <img> suelto puede ser cualquier cosa: solo cuenta si nombra al producto
+  // A loose <img> could be anything: it only counts if it names the product
   if (candidate.source === "img") {
     const haystack = words(`${candidate.hint ?? ""} ${path}`);
     if (!tokens.some((t) => haystack.has(t))) return null;
@@ -82,7 +71,6 @@ function score(candidate: ImageCandidate, url: URL, tokens: string[]): number | 
   return points > 0 ? points : null;
 }
 
-/** URLs de imagen ordenadas de mejor a peor (absolutas, sin duplicados). */
 export function rankImages(
   candidates: ImageCandidate[],
   { pageUrl, title }: { pageUrl: string; title: string | null },
@@ -99,21 +87,17 @@ export function rankImages(
 
     const entry = merged.get(href) ?? { score: points, sources: new Set<ImageSource>(), order };
     entry.score = Math.max(entry.score, points);
-    // Que la página muestre la imagen en un <img> no es una declaración de "esta es la foto"
+    // Showing an image in an <img> doesn't declare it the product photo
     if (candidate.source !== "img") entry.sources.add(candidate.source);
     merged.set(href, entry);
   });
 
-  // Bonus si distintas fuentes declaran la misma foto
   const total = (e: Entry) => e.score + AGREEMENT_BONUS * Math.max(0, e.sources.size - 1);
   return [...merged.entries()]
     .sort(([, a], [, b]) => total(b) - total(a) || a.order - b.order)
     .map(([href]) => href);
 }
 
-// ------------------------------------------------------------- candidatas
-
-/** La URL más grande de un srcset ("a.jpg 400w, b.jpg 1200w" → "b.jpg"). */
 export function largestFromSrcset(srcset: string | null | undefined): string | null {
   if (!srcset) return null;
   let best: string | null = null;
@@ -123,7 +107,7 @@ export function largestFromSrcset(srcset: string | null | undefined): string | n
     while (i < srcset.length && /[\s,]/.test(srcset[i])) i++;
     if (i >= srcset.length) break;
 
-    // La URL no tiene espacios pero sí puede tener comas (Cloudinary: w_200,h_200)
+    // URLs have no spaces but may contain commas (Cloudinary: w_200,h_200)
     let start = i;
     while (i < srcset.length && !/\s/.test(srcset[i])) i++;
     let url = srcset.slice(start, i);
@@ -136,7 +120,7 @@ export function largestFromSrcset(srcset: string | null | undefined): string | n
       descriptor = srcset.slice(start, i).trim();
     }
 
-    const size = parseFloat(descriptor) || 1; // "1200w" → 1200, "2x" → 2, sin descriptor → 1
+    const size = parseFloat(descriptor) || 1; // "1200w" → 1200, "2x" → 2, none → 1
     if (url && size > bestSize) {
       best = url;
       bestSize = size;
@@ -154,7 +138,7 @@ function dimension(v: string | undefined) {
   return Number.isFinite(n) && n > 0 ? n : undefined;
 }
 
-/** Amazon: #landingImage trae la grande en data-old-hires y todos los tamaños en data-a-dynamic-image. */
+/** Amazon's #landingImage has the large photo in data-old-hires and every size in data-a-dynamic-image. */
 function amazonCandidates($: cheerio.CheerioAPI): ImageCandidate[] {
   const img = $("#landingImage, #imgBlkFront, #ebooksImgBlkFront").first();
   if (!img.length) return [];
@@ -175,7 +159,6 @@ function amazonCandidates($: cheerio.CheerioAPI): ImageCandidate[] {
 
 const MAX_IMG_TAGS = 60;
 
-/** Todas las candidatas que no vienen del JSON-LD, en orden de documento por fuente. */
 export function collectImageCandidates($: cheerio.CheerioAPI, { amazon }: { amazon: boolean }): ImageCandidate[] {
   const out: ImageCandidate[] = amazon ? amazonCandidates($) : [];
   const push = (url: string | null | undefined, source: ImageSource) => {

@@ -1,7 +1,6 @@
-// Variables públicas: Next las reemplaza en build, por eso se leen de forma literal.
+// Each NEXT_PUBLIC_ variable must be read literally: Next inlines them at build time.
 export const env = {
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
-  // Sirve tanto la "publishable key" nueva (sb_publishable_...) como la anon key.
   supabaseKey:
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??

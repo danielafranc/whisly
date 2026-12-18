@@ -9,9 +9,8 @@ import { addWish } from "../../actions";
 import { EMPTY_DRAFT } from "../../lib/draft";
 import { WishFormFields } from "../wish-form/wish-form-fields";
 
-/** Formulario "Nuevo deseo". Avisa con `onAdded` cuando se guardó. */
 export function AddWishForm({ onAdded }: { onAdded: () => void }) {
-  // Cerrar el sheet va en el callback de la acción (no en un efecto)
+  // Close the sheet in the action callback, not an effect (react-hooks/set-state-in-effect)
   const [state, action] = useActionState(async (previous: ActionState, formData: FormData) => {
     const result = await addWish(previous, formData);
     if (result?.ok) onAdded();

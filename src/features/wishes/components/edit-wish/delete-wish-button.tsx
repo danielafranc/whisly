@@ -6,10 +6,6 @@ import { TrashIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { deleteWish } from "../../actions";
 
-/**
- * Borrar un deseo en dos toques: el primero pide confirmación, el segundo
- * borra. Evita el confirm() nativo y los borrados accidentales.
- */
 export function DeleteWishButton({ wishId, onDeleted }: { wishId: string; onDeleted: () => void }) {
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);

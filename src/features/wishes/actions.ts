@@ -11,11 +11,7 @@ import { wishIdSchema, wishSchema } from "./schema";
 
 type Supabase = Awaited<ReturnType<typeof requireUser>>["supabase"];
 
-/**
- * Borra de Storage una foto que ya no usa ningún deseo, solo si la subió
- * esta usuaria (fotos de tiendas se ignoran). Si falla, queda huérfana:
- * no se le muestra error a nadie por eso.
- */
+/** Best effort: only the user's own uploads are removed, and a failure just leaves an orphan. */
 async function removeOwnPhoto(supabase: Supabase, userId: string, imageUrl: string | null | undefined) {
   const path = ownPhotoPath(imageUrl, env.supabaseUrl, userId);
   if (!path) return;
@@ -24,7 +20,6 @@ async function removeOwnPhoto(supabase: Supabase, userId: string, imageUrl: stri
   } catch {}
 }
 
-/** Agrega un deseo a la lista única (la crea si es el primero). */
 export async function addWish(_: ActionState, formData: FormData): Promise<ActionState> {
   const { supabase, user } = await requireUser();
   const parsed = wishSchema.safeParse(Object.fromEntries(formData));
@@ -44,7 +39,7 @@ export async function addWish(_: ActionState, formData: FormData): Promise<Actio
   return { ok: true };
 }
 
-/** Edita un deseo propio (RLS impide tocar deseos ajenos). */
+/** RLS blocks edits to other users' wishes, so no owner filter is needed. */
 export async function updateWish(wishId: string, _: ActionState, formData: FormData): Promise<ActionState> {
   const { supabase, user } = await requireUser();
   const id = wishIdSchema.safeParse(wishId);
@@ -64,7 +59,6 @@ export async function updateWish(wishId: string, _: ActionState, formData: FormD
   return { ok: true };
 }
 
-/** Borra un deseo propio. */
 export async function deleteWish(wishId: string): Promise<ActionState> {
   const { supabase, user } = await requireUser();
   const id = wishIdSchema.safeParse(wishId);

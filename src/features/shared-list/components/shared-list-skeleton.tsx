@@ -1,4 +1,3 @@
-/** Esqueleto de la lista compartida mientras carga. */
 export function SharedListSkeleton() {
   return (
     <div aria-hidden className="flex flex-col gap-3.5">

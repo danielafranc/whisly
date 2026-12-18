@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { detectBlock } from "../blocked";
 
-// Versiones recortadas de lo que devuelven las tiendas cuando detectan un bot
 const PAGES = {
   akamai: `<!DOCTYPE html><html><head><meta http-equiv="refresh" content="5; URL='/ar/?bm-verify=AAQAAAAO_abc'" />
     <title>&nbsp;</title><script> var i = 1797048954; </script></head><body><iframe></iframe></body></html>`,
@@ -51,7 +50,6 @@ describe("detectBlock", () => {
   });
 
   it("una página de producto real con scripts anti-bot cargados NO es un bloqueo", () => {
-    // Cloudflare, DataDome y PerimeterX inyectan sus scripts en páginas normales
     const product = `<html><head><title>Vestido | Tienda</title>
       <script src="/cdn-cgi/challenge-platform/scripts/jsd/main.js"></script>
       <script src="https://js.datadome.co/tags.js"></script>

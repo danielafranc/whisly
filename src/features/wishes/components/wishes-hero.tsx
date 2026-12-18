@@ -2,7 +2,6 @@ import { ShareButton } from "@/features/sharing/components/share-button";
 import { profilePath } from "@/features/sharing/lib/urls";
 import { pluralize } from "@/lib/format";
 
-/** Resumen de vidrio arriba de la grilla: cuántos deseos hay + Compartir. */
 export function WishesHero({ count, username, displayName }: { count: number; username: string; displayName: string }) {
   return (
     <section className="glass relative flex items-center justify-between gap-3 rounded-[32px] py-[18px] pr-[18px] pl-[22px]">

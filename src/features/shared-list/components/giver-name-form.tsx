@@ -13,12 +13,8 @@ type GiverNameFormProps = {
   error: string | null;
 };
 
-/**
- * Nombre de quien regala, para confirmar la reserva. Lo ven otros
- * invitados (para no repetir), nunca la dueña de la lista.
- */
 export function GiverNameForm({ onSubmit, busy, error }: GiverNameFormProps) {
-  // Solo se monta en el navegador (dentro del sheet), así que puede leer storage
+  // Only mounted in the browser (inside the sheet), so it can read localStorage here
   const [name, setName] = useState(readGiverName);
 
   return (

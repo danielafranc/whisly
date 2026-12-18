@@ -1,7 +1,6 @@
 import { Wordmark } from "@/components/brand/wordmark";
 import { PillLink } from "@/components/ui/pill/pill-link";
 
-/** Barra superior de la portada: logo + Entrar. */
 export function LandingHeader() {
   return (
     <header className="sticky top-0 z-30 px-4 pt-[max(10px,env(safe-area-inset-top))]">

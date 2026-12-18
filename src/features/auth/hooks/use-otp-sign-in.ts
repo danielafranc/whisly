@@ -6,10 +6,6 @@ import { createClient } from "@/lib/supabase/client";
 
 export type SignInStep = "email" | "code";
 
-/**
- * Ingreso sin contraseña: se pide un código al mail (crea la cuenta si no
- * existe) y después se verifica. Al entrar, navega a `next`.
- */
 export function useOtpSignIn(next: string) {
   const router = useRouter();
   const [step, setStep] = useState<SignInStep>("email");

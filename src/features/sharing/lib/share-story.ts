@@ -1,8 +1,4 @@
-/**
- * Genera la imagen para historias de Instagram (/l/<shareId>/story) y la
- * abre en la hoja de compartir del celular; en desktop la descarga.
- * El link queda copiado para pegarlo en el sticker "Enlace".
- */
+/** Also copies the link, to paste into Instagram's link sticker. */
 export async function shareStoryImage({ shareId, link, title }: { shareId: string; link: string; title: string }) {
   const response = await fetch(`/l/${shareId}/story`);
   if (!response.ok) throw new Error("story_failed");
@@ -12,7 +8,7 @@ export async function shareStoryImage({ shareId, link, title }: { shareId: strin
   await navigator.clipboard.writeText(link).catch(() => {});
 
   if (navigator.canShare?.({ files: [file] })) {
-    // Si la persona cancela la hoja de compartir no es un error
+    // Dismissing the share sheet rejects; that's not an error
     await navigator.share({ files: [file], title }).catch(() => {});
     return;
   }

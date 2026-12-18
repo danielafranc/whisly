@@ -3,7 +3,6 @@
 import { Plus } from "@/components/ui/icons";
 import { useAddWish } from "./add-wish-context";
 
-/** Isla circular "+" junto a la tab bar: abre "Nuevo deseo" desde cualquier pestaña. */
 export function AddWishButton() {
   const { open } = useAddWish();
   return (

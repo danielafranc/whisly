@@ -8,7 +8,6 @@ type TabBarLinkProps = {
   active: boolean;
 };
 
-/** Pestaña circular de la tab bar: solo ícono; la activa lleva el orbe rosa. */
 export function TabBarLink({ href, label, icon: Icon, active }: TabBarLinkProps) {
   return (
     <Link

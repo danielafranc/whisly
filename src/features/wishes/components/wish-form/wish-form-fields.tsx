@@ -9,15 +9,9 @@ import { WishPreview } from "./wish-preview";
 type WishFormFieldsProps = {
   initial: WishDraft;
   seed: string;
-  /** Pie del formulario (error + botón). Recibe `busy` para no guardar mientras se lee el link o sube la foto. */
   footer: (busy: boolean) => React.ReactNode;
 };
 
-/**
- * Campos de un deseo (link, foto + nombre, detalles), compartidos por
- * "Nuevo deseo" y "Editar deseo". Los datos de compra que trae la tienda
- * viajan ocultos para guardarse junto al deseo.
- */
 export function WishFormFields({ initial, seed, footer }: WishFormFieldsProps) {
   const { draft, setField, lookupLink, pickPhoto, busy, notice } = useWishDraft(initial);
 

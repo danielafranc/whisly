@@ -5,10 +5,9 @@ import type { Wish } from "../types";
 import { EditWishSheet } from "./edit-wish/edit-wish-sheet";
 import { WishCard } from "./wish-card";
 
-/** Grilla de "Mis deseos" (2 columnas). Tocar un deseo abre su edición. */
 export function WishGrid({ wishes }: { wishes: Wish[] }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  // Se busca en cada render para mostrar siempre la versión más nueva
+  // Look up by id on every render so the sheet always shows the latest data
   const selected = wishes.find((wish) => wish.id === selectedId) ?? null;
 
   return (

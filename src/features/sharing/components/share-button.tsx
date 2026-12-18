@@ -5,10 +5,6 @@ import { PillButton } from "@/components/ui/pill/pill-button";
 import { useAbsoluteUrl } from "../hooks/use-absolute-url";
 import { useClipboard } from "../hooks/use-clipboard";
 
-/**
- * "Compartir": abre la hoja nativa del celular (WhatsApp, Instagram, etc.).
- * Si el navegador no la tiene (desktop), copia el link.
- */
 export function ShareButton({ path, title, className }: { path: string; title: string; className?: string }) {
   const url = useAbsoluteUrl(path);
   const { copied, copy } = useClipboard();
@@ -19,7 +15,7 @@ export function ShareButton({ path, title, className }: { path: string; title: s
         await navigator.share({ title, url });
         return;
       } catch (error) {
-        // Cancelar la hoja no es un error; cualquier otro caso cae a copiar
+        // AbortError means the user closed the share sheet; other errors fall back to copying
         if (error instanceof DOMException && error.name === "AbortError") return;
       }
     }

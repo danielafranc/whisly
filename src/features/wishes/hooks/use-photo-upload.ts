@@ -4,11 +4,6 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { fitWithin, MAX_PHOTO_SIDE, PHOTO_BUCKET, PHOTO_QUALITY, photoFileError, photoPath } from "../lib/photo";
 
-/**
- * Sube la foto que eligió la persona a Supabase Storage y devuelve su URL
- * pública. Antes la achica a JPEG (una foto de celular pesa 3-12 MB; queda
- * en ~300 KB) y le pone fondo blanco a los PNG transparentes.
- */
 export function usePhotoUpload() {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,7 +43,7 @@ export function usePhotoUpload() {
   return { upload, uploading, error };
 }
 
-/** Decodifica (respetando la orientación EXIF), achica y exporta a JPEG. */
+/** White background first: JPEG has no alpha, so transparent PNGs would turn black. */
 async function toJpeg(file: File): Promise<Blob> {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
   const { width, height } = fitWithin(bitmap.width, bitmap.height, MAX_PHOTO_SIDE);

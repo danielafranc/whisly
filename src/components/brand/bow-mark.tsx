@@ -1,4 +1,3 @@
-/** Marca: moño de trazo fino. Decorativo; el nombre accesible lo da quien lo usa. */
 export function BowMark({ width = 44, strokeWidth = 1.8 }: { width?: number; strokeWidth?: number }) {
   return (
     <svg

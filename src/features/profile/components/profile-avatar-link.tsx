@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Avatar } from "@/components/ui/avatar";
 
-/** Avatar chico que lleva a la pestaña Perfil (arriba a la derecha). */
 export function ProfileAvatarLink({ name }: { name: string }) {
   return (
     <Link

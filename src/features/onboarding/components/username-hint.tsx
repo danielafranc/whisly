@@ -9,7 +9,6 @@ const HINT: Record<Availability, { text: string; tone: string } | null> = {
   invalid: { text: "3 a 30 caracteres: letras, números, . o _", tone: "text-danger" },
 };
 
-/** Estado del @usuario debajo del campo (se anuncia a lectores de pantalla). */
 export function UsernameHint({ availability }: { availability: Availability }) {
   const hint = HINT[availability];
   return (

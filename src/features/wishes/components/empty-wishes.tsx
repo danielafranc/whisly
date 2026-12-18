@@ -5,7 +5,6 @@ import { Plus } from "@/components/ui/icons";
 import { PillButton } from "@/components/ui/pill/pill-button";
 import { useAddWish } from "./add-wish/add-wish-context";
 
-/** Estado vacío de "Mis deseos": invita a agregar el primero. */
 export function EmptyWishes() {
   const { open } = useAddWish();
   return (

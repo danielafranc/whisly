@@ -8,16 +8,10 @@ import { cn } from "@/lib/cn";
 type PhotoPickerProps = {
   imageUrl: string;
   seed: string;
-  /** Leyendo el link o subiendo la foto: muestra un esqueleto. */
   busy: boolean;
   onPick: (file: File) => void;
 };
 
-/**
- * Foto del deseo, tocable: sin foto invita a subir una; con foto, un botón
- * de cámara permite cambiarla (sirve también si la tienda trajo una foto
- * equivocada).
- */
 export function PhotoPicker({ imageUrl, seed, busy, onPick }: PhotoPickerProps) {
   const label = imageUrl ? "Cambiar foto" : "Subir foto";
 
@@ -67,7 +61,7 @@ export function PhotoPicker({ imageUrl, seed, busy, onPick }: PhotoPickerProps) 
         className="sr-only"
         onChange={(event) => {
           const file = event.target.files?.[0];
-          // Se limpia para poder elegir el mismo archivo otra vez
+          // Reset so picking the same file again still fires onChange
           event.target.value = "";
           if (file) onPick(file);
         }}

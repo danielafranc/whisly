@@ -1,4 +1,3 @@
-/** Número grande con su etiqueta (ej. "34 deseos"). */
 export function StatCard({ value, label }: { value: number; label: string }) {
   return (
     <div className="card rounded-[22px] px-4 py-3.5">

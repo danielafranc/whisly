@@ -1,8 +1,3 @@
-/*
- * Reservas sin cuenta: el token para deshacer se guarda en localStorage.
- * Formato: { [itemId]: cancelToken }. También se recuerda el nombre de
- * quien regala para no pedirlo cada vez.
- */
 const TOKENS_KEY = "wishly:reservations";
 const NAME_KEY = "wishly:giver-name";
 const CHANGE_EVENT = "wishly-storage";
@@ -20,7 +15,7 @@ function writeTokens(tokens: Record<string, string>) {
     localStorage.setItem(TOKENS_KEY, JSON.stringify(tokens));
     window.dispatchEvent(new Event(CHANGE_EVENT));
   } catch {
-    // Modo privado o storage lleno: la reserva igual quedó hecha
+    // Private mode or full storage: the reservation was still made
   }
 }
 
@@ -38,7 +33,6 @@ export function removeReservationToken(itemId: string) {
   writeTokens(tokens);
 }
 
-/** Avisa cuando cambian los tokens (en esta pestaña o en otra). */
 export function subscribeToReservations(onChange: () => void) {
   window.addEventListener(CHANGE_EVENT, onChange);
   window.addEventListener("storage", onChange);
@@ -60,6 +54,6 @@ export function saveGiverName(name: string) {
   try {
     localStorage.setItem(NAME_KEY, name);
   } catch {
-    // Sin storage no pasa nada: la próxima vez se vuelve a pedir
+    // No storage: the name is just asked for again next time
   }
 }

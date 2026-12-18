@@ -2,13 +2,8 @@
 
 import { useRef, useState } from "react";
 
-/** Distancia (px) que hay que arrastrar hacia abajo para cerrar. */
 const DISMISS_DISTANCE = 110;
 
-/**
- * Gesto de "deslizar hacia abajo para cerrar" de los sheets de iOS.
- * Devuelve los handlers para la zona de arrastre y el estilo del panel.
- */
 export function useDragToDismiss(onDismiss: () => void) {
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
@@ -16,7 +11,7 @@ export function useDragToDismiss(onDismiss: () => void) {
 
   const handlers = {
     onPointerDown(event: React.PointerEvent<HTMLElement>) {
-      // Los botones de la cabecera (cerrar) siguen funcionando con un toque
+      // Taps on header buttons (close) must not start a drag
       if ((event.target as HTMLElement).closest("button")) return;
       startY.current = event.clientY;
       setDragging(true);

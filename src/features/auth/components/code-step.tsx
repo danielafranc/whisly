@@ -14,7 +14,6 @@ type CodeStepProps = {
   error: string | null;
 };
 
-/** Paso 2 del ingreso: el código que llegó por mail. */
 export function CodeStep({ onSubmit, pending, error }: CodeStepProps) {
   const [code, setCode] = useState("");
 

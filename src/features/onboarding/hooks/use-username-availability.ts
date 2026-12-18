@@ -8,10 +8,7 @@ export type Availability = "idle" | "checking" | "free" | "taken" | "invalid";
 
 const DEBOUNCE_MS = 350;
 
-/**
- * Consulta (con debounce) si un @usuario está libre. La respuesta queda
- * asociada al usuario consultado, así nunca se muestra un resultado viejo.
- */
+/** The result is tied to the username it was fetched for, so a stale one never shows. */
 export function useUsernameAvailability(username: string): Availability {
   const [lookup, setLookup] = useState<{ username: string; taken: boolean } | null>(null);
   const isValid = USERNAME_RE.test(username);

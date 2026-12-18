@@ -6,7 +6,6 @@ import { assertPublicUrl, safeFetch, UnsafeUrlError } from "../safe-fetch";
 
 describe("isPublicIP", () => {
   const notPublic = [
-    // IPv4 especiales
     "0.0.0.0",
     "10.1.2.3",
     "100.64.0.1",
@@ -25,7 +24,6 @@ describe("isPublicIP", () => {
     "224.0.0.1",
     "240.0.0.1",
     "255.255.255.255",
-    // IPv6 que no son unicast global
     "::",
     "::1",
     "fc00::1",
@@ -34,7 +32,7 @@ describe("isPublicIP", () => {
     "fec0::1",
     "ff02::1",
     "100::1",
-    // Una IPv4 adentro de una IPv6 (::ffff:7f00:1 es lo que pasaba el filtro viejo)
+    // IPv4 inside IPv6 (::ffff:7f00:1 slipped past the old regex)
     "::ffff:127.0.0.1",
     "::ffff:7f00:1",
     "::ffff:a9fe:a9fe",
@@ -45,10 +43,8 @@ describe("isPublicIP", () => {
     "64:ff9b:1::a00:1",
     "2002:7f00:1::",
     "2001:0:4136:e378:8000:63bf:3fff:fdd2",
-    // Documentación
     "2001:db8::1",
     "3fff::1",
-    // No son IPs, o traen zona
     "",
     "localhost",
     "127.1",
@@ -75,7 +71,7 @@ describe("isPublicIP", () => {
 });
 
 describe("assertPublicUrl con IPs disfrazadas", () => {
-  // new URL() normaliza estas formas antes del chequeo (p. ej. [::ffff:127.0.0.1] → [::ffff:7f00:1])
+  // new URL() normalizes these forms before the check (e.g. [::ffff:127.0.0.1] → [::ffff:7f00:1])
   const disguised = [
     "http://[::ffff:127.0.0.1]/",
     "http://[::ffff:7f00:1]:3000/",

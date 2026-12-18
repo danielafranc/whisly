@@ -1,7 +1,3 @@
-/**
- * Sugiere un @usuario a partir del nombre: "Sofía Martínez" → "sofia.martinez".
- * Respeta el formato de la base (a-z, 0-9, punto y guion bajo; máx. 30).
- */
 export function suggestUsername(name: string) {
   return name
     .normalize("NFD")

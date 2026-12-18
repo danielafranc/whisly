@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Ingresar" };
 export default function LoginPage() {
   return (
     <AuthLayout>
-      {/* LoginCard lee ?next= de la URL */}
+      {/* LoginCard reads ?next= from the URL, so it needs Suspense */}
       <Suspense fallback={<div className="skeleton h-[230px] rounded-[36px]" />}>
         <LoginCard />
       </Suspense>

@@ -10,10 +10,6 @@ type AddWishContextValue = {
 
 const AddWishContext = createContext<AddWishContextValue | null>(null);
 
-/**
- * Estado del sheet "Nuevo deseo", compartido por la isla "+" de la tab bar,
- * el estado vacío de la lista y el propio sheet.
- */
 export function AddWishProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const open = useCallback(() => setIsOpen(true), []);

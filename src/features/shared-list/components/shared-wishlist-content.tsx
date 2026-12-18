@@ -11,7 +11,6 @@ type SharedWishlistContentProps = {
   isOwner: boolean;
 };
 
-/** Contenido de una lista compartida (por link o por perfil). */
 export function SharedWishlistContent({ owner, items, isOwner }: SharedWishlistContentProps) {
   return (
     <>

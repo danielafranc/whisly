@@ -2,7 +2,6 @@ import Link from "next/link";
 import { ProductImage } from "@/components/ui/product-image";
 import type { Gift } from "../types";
 
-/** Un regalo reservado: foto + nombre; lleva a la lista de esa persona. */
 export function GiftRow({ gift }: { gift: Gift }) {
   return (
     <li className="relative before:absolute before:top-0 before:right-0 before:left-20 before:h-px before:bg-sep first:before:hidden">

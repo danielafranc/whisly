@@ -7,10 +7,6 @@ import { reservationErrorCode, reservationErrorMessage } from "../lib/reservatio
 import { removeReservationToken, saveGiverName, saveReservationToken } from "../lib/reservation-store";
 import { useLocalReservationToken } from "./use-local-reservation";
 
-/**
- * Reservar ("Lo regalo yo") y deshacer, vía las RPC reserve_item /
- * cancel_reservation. Funciona sin cuenta guardando el token en el navegador.
- */
 export function useReservation(itemId: string) {
   const router = useRouter();
   const token = useLocalReservationToken(itemId);

@@ -3,7 +3,6 @@ import type { SharedItem } from "@/lib/types";
 import { ReserveFlow } from "./reserve-flow";
 import { StoreLink } from "./store-link";
 
-/** Detalle de un deseo compartido: foto, nombre, detalles, reserva y tienda. */
 export function WishDetail({ item, startReserving }: { item: SharedItem; startReserving: boolean }) {
   return (
     <div className="flex flex-col gap-3.5">

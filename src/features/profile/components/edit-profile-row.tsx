@@ -6,7 +6,6 @@ import { Sheet } from "@/components/ui/sheet/sheet";
 import { EditProfileForm } from "./edit-profile-form";
 import { SettingsRow } from "./settings-row";
 
-/** Fila "Editar perfil" que abre su sheet. */
 export function EditProfileRow({ displayName }: { displayName: string }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);

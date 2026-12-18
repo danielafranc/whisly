@@ -6,12 +6,10 @@ import type { PillStyleProps } from "./pill/pill-styles";
 
 type SubmitButtonProps = PillStyleProps & {
   children: React.ReactNode;
-  /** Texto mientras la Server Action está corriendo. */
   pendingLabel?: string;
   disabled?: boolean;
 };
 
-/** Botón de envío que se deshabilita solo mientras el formulario se procesa. */
 export function SubmitButton({ children, pendingLabel = "Guardando…", disabled, ...pill }: SubmitButtonProps) {
   const { pending } = useFormStatus();
   return (

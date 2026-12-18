@@ -3,16 +3,7 @@ import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { isPublicIP } from "./public-ip";
 
-/**
- * fetch() para URLs que pega la usuaria (links de productos e imágenes).
- * Evita SSRF: solo http/https, solo IPs públicas (ver public-ip.ts), sin
- * localhost, valida cada redirect, con timeout y límite de tamaño.
- *
- * Limitación conocida: no protege contra DNS rebinding (se resuelve el host
- * antes del fetch y fetch vuelve a resolverlo). Para producción con tráfico
- * real conviene correr el scraper en un servicio aislado sin acceso a la red
- * interna.
- */
+// Known gap: no DNS rebinding protection (fetch resolves the host again after the check).
 
 const MAX_REDIRECTS = 5;
 

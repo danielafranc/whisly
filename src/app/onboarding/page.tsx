@@ -7,7 +7,6 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = { title: "Tu perfil" };
 
-/** Solo para quien tiene sesión y todavía no creó su perfil. */
 async function OnboardingGate() {
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();

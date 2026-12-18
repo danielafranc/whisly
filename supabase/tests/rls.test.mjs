@@ -1,4 +1,3 @@
-// Prueba la migración en Postgres real (PGlite) con un stub mínimo de Supabase auth y storage.
 import { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 
@@ -8,9 +7,7 @@ const migrations = process.argv.slice(2).map((f) => readFileSync(f, "utf8"));
 await db.exec(`
   create role anon nologin; create role authenticated nologin; create role service_role nologin;
 
-  -- Igual que Supabase: todo lo que se crea en public queda abierto a los roles
-  -- de la API. Por eso "revoke ... from public" no alcanza para cerrar una
-  -- función a anon: hay que revocarle a anon explícitamente.
+  -- Mirrors Supabase default privileges: "revoke ... from public" doesn't close a function to anon.
   alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
   alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
   alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
@@ -22,7 +19,7 @@ await db.exec(`
   grant usage on schema public, auth to anon, authenticated;
   grant execute on function auth.uid() to anon, authenticated;
 
-  -- Lo que usan las políticas de Storage (mismas columnas y función que Supabase)
+  -- Storage stub: the columns and function the Storage policies use, as in Supabase
   create schema storage;
   create table storage.buckets (
     id text primary key, name text not null, public boolean default false,
@@ -43,8 +40,8 @@ await db.exec(`
 `);
 for (const m of migrations) await db.exec(m);
 
-const A = "00000000-0000-0000-0000-00000000000a"; // dueña
-const B = "00000000-0000-0000-0000-00000000000b"; // amiga con cuenta
+const A = "00000000-0000-0000-0000-00000000000a"; // owner
+const B = "00000000-0000-0000-0000-00000000000b"; // friend with an account
 await db.exec(`insert into auth.users values ('${A}'), ('${B}');`);
 
 let failures = 0;
@@ -67,14 +64,12 @@ async function expectError(p, code) {
   try { await p; return false; } catch (e) { return e.message.includes(code); }
 }
 
-// Perfiles
 await as(A, () => db.query(`insert into profiles (id, username, display_name) values ($1,'dani','Daniela')`, [A]));
 await as(B, () => db.query(`insert into profiles (id, username, display_name) values ($1,'lucia','Lu')`, [B]));
 ok(await expectError(as(B, () => db.query(`insert into profiles (id, username, display_name) values ($1,'x_x','Fake')`, [A])), "row-level security"), "no se puede crear perfil ajeno");
 ok(await expectError(as(B, () => db.query(`update profiles set username='lucia2' where id=$1`, [A]).then(r => { if (r.affectedRows === 0) throw new Error("row-level security (0 rows)"); })), "row-level security"), "no se puede editar perfil ajeno");
 ok(await expectError(as(A, () => db.query(`update profiles set username='Dani Mayus' where id=$1`, [A])), "check"), "username valida formato");
 
-// Listas
 const unlisted = (await as(A, () => db.query(`insert into wishlists (owner_id, title) values ($1,'Cumple 30') returning id, share_id`, [A]))).rows[0];
 const priv = (await as(A, () => db.query(`insert into wishlists (owner_id, title, visibility) values ($1,'Secreta','private') returning id, share_id`, [A]))).rows[0];
 const pub = (await as(A, () => db.query(`insert into wishlists (owner_id, title, visibility) values ($1,'Navidad','public') returning id, share_id`, [A]))).rows[0];
@@ -87,13 +82,11 @@ await as(A, () => db.query(`insert into items (wishlist_id, title) values ($1,'D
 await as(A, () => db.query(`insert into items (wishlist_id, title) values ($1,'Libro')`, [pub.id]));
 ok(await expectError(as(B, () => db.query(`insert into items (wishlist_id, title) values ($1,'Spam')`, [unlisted.id])), "row-level security"), "no se agregan items a lista ajena");
 
-// Visibilidad por RLS directa
 const seenByB = (await as(B, () => db.query(`select title from wishlists order by title`))).rows.map(r => r.title);
 ok(JSON.stringify(seenByB) === JSON.stringify(["Navidad"]), `otra persona solo ve listas públicas por query directa (${seenByB})`);
 const itemsAnon = (await as(null, () => db.query(`select title from items`))).rows.map(r => r.title);
 ok(JSON.stringify(itemsAnon) === JSON.stringify(["Libro"]), `anon solo ve items de listas públicas (${itemsAnon})`);
 
-// RPC por share_id
 const sharedAnon = (await as(null, () => db.query(`select public.get_shared_wishlist($1) as d`, [unlisted.share_id]))).rows[0].d;
 ok(sharedAnon && sharedAnon.items.length === 2 && sharedAnon.is_owner === false, "lista unlisted accesible con el link (anon)");
 const privAnon = (await as(B, () => db.query(`select public.get_shared_wishlist($1) as d`, [priv.share_id]))).rows[0].d;
@@ -101,7 +94,6 @@ ok(privAnon === null, "lista privada no accesible para otros");
 const privOwner = (await as(A, () => db.query(`select public.get_shared_wishlist($1) as d`, [priv.share_id]))).rows[0].d;
 ok(privOwner?.is_owner === true, "lista privada visible para la dueña");
 
-// Reservas
 const token = (await as(null, () => db.query(`select public.reserve_item($1,'Tía Marta') as t`, [item.id]))).rows[0].t;
 ok(!!token, "anon puede reservar y recibe cancel_token");
 ok(await expectError(as(B, () => db.query(`select public.reserve_item($1,'Lu')`, [item.id])), "already_reserved"), "no se puede reservar dos veces un item de cantidad 1");
@@ -126,7 +118,6 @@ ok(await expectError(as(null, () => db.query(`insert into reservations (item_id,
 const diarioId = (await as(A, () => db.query(`select id from items where title='Diario'`))).rows[0].id;
 ok(await expectError(as(null, () => db.query(`select public.reserve_item($1,'X')`, [diarioId])), "item_not_found"), "no se reservan items de listas privadas");
 
-// Cancelar
 const wrong = (await as(null, () => db.query(`select public.cancel_reservation($1, gen_random_uuid()) as r`, [item.id]))).rows[0].r;
 ok(wrong === false, "token incorrecto no cancela");
 const right = (await as(null, () => db.query(`select public.cancel_reservation($1, $2) as r`, [item.id, token]))).rows[0].r;
@@ -134,7 +125,7 @@ ok(right === true, "token correcto cancela");
 const cancelB = (await as(B, () => db.query(`select public.cancel_reservation($1) as r`, [item2.id]))).rows[0].r;
 ok(cancelB === true, "usuaria con cuenta cancela su reserva sin token");
 
-// Funciones security definer abiertas a anon: solo las que usa quien regala sin cuenta
+// SECURITY DEFINER functions open to anon: only the ones guests use without an account
 const ANON_RPCS = ["cancel_reservation", "get_shared_wishlist", "reserve_item"];
 const anonDefiners = (await db.query(`
   select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
@@ -142,7 +133,6 @@ const anonDefiners = (await db.query(`
   order by p.proname`)).rows.map((r) => r.proname);
 ok(JSON.stringify(anonDefiners) === JSON.stringify(ANON_RPCS), `anon solo ejecuta las RPC pensadas para invitadas (${anonDefiners})`);
 
-// Fotos de deseos (Storage)
 const bucket = (await db.query(`select * from storage.buckets where id = 'wish-photos'`)).rows[0];
 ok(bucket?.public === true, "bucket wish-photos es público (las invitadas ven las fotos sin cuenta)");
 ok(bucket?.file_size_limit > 0 && bucket.file_size_limit <= 5 * 1024 * 1024, `bucket limita el tamaño (${bucket?.file_size_limit} bytes)`);

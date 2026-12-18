@@ -6,11 +6,6 @@ import { domainLabel, knownStore } from "./stores";
 import { titleFromUrl } from "./url-title";
 import { cleanText, parsePrice } from "./values";
 
-/**
- * Parseo puro (sin red) de la página de un producto.
- * Orden de confianza: JSON-LD (schema.org Product) > Open Graph / meta > HTML.
- */
-
 function meta($: cheerio.CheerioAPI, ...keys: string[]) {
   for (const key of keys) {
     const v =

@@ -1,6 +1,5 @@
 import { Avatar } from "@/components/ui/avatar";
 
-/** Avatar grande, nombre y @usuario de la persona logueada. */
 export function ProfileHeader({ displayName, username }: { displayName: string; username: string }) {
   return (
     <header className="relative flex flex-col items-center text-center">

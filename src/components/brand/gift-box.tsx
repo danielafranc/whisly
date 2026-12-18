@@ -1,13 +1,7 @@
 import { useId } from "react";
 
-/**
- * Ilustración de la caja de regalo (login y portada): bordes redondeados,
- * brillo suave y moño perlado. Es solo decorativa.
- * Los ids del SVG se generan con useId para que dos cajas en la misma
- * página no compartan degradados.
- */
 export function GiftBox({ className }: { className?: string }) {
-  // useId puede traer caracteres (":", "«") que no conviene usar dentro de url(#…)
+  // useId can contain characters (":", "«") that break url(#…)
   const uid = `gift${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const id = (name: string) => `${uid}-${name}`;
   const url = (name: string) => `url(#${id(name)})`;
@@ -69,10 +63,8 @@ export function GiftBox({ className }: { className?: string }) {
         </filter>
       </defs>
 
-      {/* Sombra en el piso */}
       <ellipse cx="130" cy="252" rx="102" ry="13" fill={url("ground")} />
 
-      {/* Cuerpo */}
       <rect x="40" y="118" width="180" height="132" rx="28" fill={url("body")} />
       <rect x="116" y="118" width="28" height="132" fill={url("rib")} />
       <rect x="40" y="118" width="180" height="132" rx="28" fill={url("shade")} />
@@ -80,7 +72,6 @@ export function GiftBox({ className }: { className?: string }) {
       <rect x="54" y="146" width="11" height="78" rx="5.5" fill="#FFFFFF" opacity=".5" filter={url("soft")} />
       <rect x="46" y="124" width="168" height="18" rx="9" fill="#8A2A55" opacity=".25" filter={url("soft")} />
 
-      {/* Tapa */}
       <rect x="28" y="88" width="204" height="44" rx="20" fill={url("lid")} />
       <rect x="114" y="100" width="32" height="32" fill={url("rib")} />
       <rect x="30" y="72" width="200" height="34" rx="17" fill={url("top")} />
@@ -92,7 +83,6 @@ export function GiftBox({ className }: { className?: string }) {
       <rect x="44" y="113" width="58" height="5" rx="2.5" fill="#FFFFFF" opacity=".6" filter={url("soft")} />
       <ellipse cx="130" cy="92" rx="56" ry="9" fill="#A8457A" opacity=".25" filter={url("soft")} />
 
-      {/* Moño */}
       <g filter={url("bowShadow")}>
         <path
           fill={url("bow")}
@@ -111,7 +101,6 @@ export function GiftBox({ className }: { className?: string }) {
         <rect x="114" y="68" width="32" height="26" rx="12" fill={url("knot")} stroke="#D8CCE2" strokeWidth="1.2" />
       </g>
 
-      {/* Destellos */}
       <path d="M227 30c.6 4.5 2.4 6.9 9 9-6.6 2.1-8.4 4.5-9 9-.6-4.5-2.4-6.9-9-9 6.6-2.1 8.4-4.5 9-9z" fill="#F2A3C1" />
       <path d="M30 58c.4 3 1.6 4.6 6 6-4.4 1.4-5.6 3-6 6-.4-3-1.6-4.6-6-6 4.4-1.4 5.6-3 6-6z" fill="#E7B5CE" />
     </svg>

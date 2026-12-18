@@ -1,8 +1,3 @@
-/*
- * Íconos lineales al estilo SF Symbols (trazo fino, puntas redondeadas).
- * Todos heredan el color con currentColor y son decorativos (aria-hidden):
- * el texto accesible va en el botón o link que los contiene.
- */
 type IconProps = React.SVGProps<SVGSVGElement> & { size?: number };
 
 function Svg({ size = 22, strokeWidth = 1.6, children, ...rest }: IconProps & { children: React.ReactNode }) {
@@ -101,7 +96,6 @@ export const KeyIcon = (p: IconProps) => (
     <path d="M11 12l8-8M16 7l2 2M14 9l1.5 1.5" />
   </Svg>
 );
-/** Historia de Instagram (cuadrado redondeado + lente) */
 export const StoryIcon = (p: IconProps) => (
   <Svg {...p}>
     <rect x="3.5" y="3.5" width="17" height="17" rx="5" />

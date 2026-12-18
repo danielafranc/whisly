@@ -11,7 +11,6 @@ type EmailStepProps = {
   error: string | null;
 };
 
-/** Paso 1 del ingreso: el mail al que mandamos el código. */
 export function EmailStep({ email, onEmailChange, onSubmit, pending, error }: EmailStepProps) {
   return (
     <form

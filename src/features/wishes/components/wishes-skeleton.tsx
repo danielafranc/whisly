@@ -1,4 +1,3 @@
-/** Esqueleto de "Mis deseos" mientras cargan los datos. */
 export function WishesSkeleton() {
   return (
     <div aria-hidden className="mt-4 flex flex-col gap-4">

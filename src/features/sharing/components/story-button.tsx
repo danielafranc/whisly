@@ -14,7 +14,6 @@ const LABEL: Record<Status, string> = {
   error: "Reintentar",
 };
 
-/** "Historia": crea la imagen para Instagram con los deseos de la lista. */
 export function StoryButton({ shareId, path, title }: { shareId: string; path: string; title: string }) {
   const link = useAbsoluteUrl(path);
   const [status, setStatus] = useState<Status>("idle");

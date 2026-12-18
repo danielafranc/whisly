@@ -8,10 +8,6 @@ import { AuthCard } from "./auth-card";
 import { CodeStep } from "./code-step";
 import { EmailStep } from "./email-step";
 
-/**
- * Ingreso: conecta el flujo de código por mail con sus dos pasos.
- * Lee ?next= de la URL: debe ir dentro de <Suspense>.
- */
 export function LoginCard() {
   const next = safeNext(useSearchParams().get("next"));
   const signIn = useOtpSignIn(next);

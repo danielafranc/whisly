@@ -6,7 +6,6 @@ const TONE = {
   danger: "bg-danger-soft text-danger",
 } as const;
 
-/** Círculo con un ícono adentro (decorativo), al inicio de campos y filas. */
 export function IconChip({
   size = 44,
   tone = "white",

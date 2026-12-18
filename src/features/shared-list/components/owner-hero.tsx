@@ -1,6 +1,5 @@
 import { Avatar } from "@/components/ui/avatar";
 
-/** Cabecera de vidrio de la lista compartida: de quién son los deseos. */
 export function OwnerHero({ displayName, username }: { displayName: string; username: string }) {
   return (
     <section className="glass relative flex items-center gap-3.5 rounded-[32px] p-5">

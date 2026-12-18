@@ -5,10 +5,7 @@ import { env } from "@/lib/env";
 
 const noopSubscribe = () => () => {};
 
-/**
- * Convierte una ruta en URL absoluta con el dominio real del navegador.
- * En el servidor (y al hidratar) usa NEXT_PUBLIC_SITE_URL, sin desajustes.
- */
+/** Server render and hydration use NEXT_PUBLIC_SITE_URL, so the markup always matches. */
 export function useAbsoluteUrl(path: string) {
   const origin = useSyncExternalStore(
     noopSubscribe,

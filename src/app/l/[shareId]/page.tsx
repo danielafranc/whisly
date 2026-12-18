@@ -15,7 +15,6 @@ export async function generateMetadata({ params }: PageProps<"/l/[shareId]">): P
   const title = `Los deseos de ${data.owner.display_name}`;
   return {
     title,
-    // Las listas "con link" no se indexan en buscadores
     robots: data.wishlist.visibility === "public" ? undefined : { index: false, follow: false },
     openGraph: { title, type: "website" },
     twitter: { card: "summary_large_image", title },

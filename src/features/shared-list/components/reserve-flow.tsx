@@ -11,11 +11,9 @@ import { MyReservationCard } from "./my-reservation-card";
 
 type ReserveFlowProps = {
   item: SharedItem;
-  /** Arranca pidiendo el nombre (cuando se tocó "Lo regalo yo" en la fila). */
   startReserving: boolean;
 };
 
-/** Reserva de un deseo según su estado: reservar, ya reservado o reservado por mí. */
 export function ReserveFlow({ item, startReserving }: ReserveFlowProps) {
   const { token, busy, error, reserve, undo } = useReservation(item.id);
   const [askingName, setAskingName] = useState(startReserving);

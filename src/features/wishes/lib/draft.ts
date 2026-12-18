@@ -11,7 +11,6 @@ export const EMPTY_DRAFT: WishDraft = {
   notes: "",
 };
 
-/** Formulario precargado con un deseo existente (para editar). */
 export function draftFromWish(wish: Wish): WishDraft {
   return {
     url: wish.url ?? "",
@@ -24,12 +23,7 @@ export function draftFromWish(wish: Wish): WishDraft {
   };
 }
 
-/**
- * Aplica lo que se leyó de la tienda. La foto y los datos de compra son del
- * producto nuevo (aunque falten); el nombre solo se pisa si la tienda lo
- * dio, y los detalles de la persona nunca se tocan. Con `keepImage` (la
- * persona subió su propia foto) la foto no se toca.
- */
+/** Image, price and store follow the new link even when missing; the title is kept unless the store sent one. */
 export function applyMetadata(
   draft: WishDraft,
   meta: ProductMetadata,
@@ -46,14 +40,8 @@ export function applyMetadata(
   };
 }
 
-/** Qué pasó al leer el link (se guarda; el aviso se calcula con el formulario actual). */
 export type LookupOutcome = { foundTitle: boolean; blocked: boolean };
 
-/**
- * Aviso debajo del link: pide lo que falta. Se recalcula en cada render, así
- * desaparece a medida que la persona escribe el nombre o sube la foto. Si la
- * tienda bloqueó, el nombre salió del link y conviene revisarlo.
- */
 export function lookupNotice(
   outcome: LookupOutcome | null,
   draft: Pick<WishDraft, "title" | "image_url">,
@@ -69,16 +57,10 @@ export function lookupNotice(
   return needsPhoto ? "No encontramos la foto. Subí una." : null;
 }
 
-/** Primera URL http(s) dentro de un texto (al compartir desde apps viene con texto). */
 export function extractUrl(text: string) {
   return text.match(/https?:\/\/[^\s]+/i)?.[0] ?? null;
 }
 
-/**
- * Normaliza lo que se escribió en el campo de link: extrae la URL, o le
- * agrega https:// si es un dominio sin protocolo ("zara.com/ar/..."). null
- * si no parece un link.
- */
 export function normalizeUrl(text: string) {
   const value = text.trim();
   const found = extractUrl(value);

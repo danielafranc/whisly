@@ -11,11 +11,9 @@ const noopSubscribe = () => () => {};
 type LinkFieldProps = {
   value: string;
   onChange: (value: string) => void;
-  /** Se llama con el texto cuando hay que leer el link (pegar, botón, salir del campo). */
   onLookup: (text: string) => void;
 };
 
-/** Campo del link del producto, con botón "Pegar" desde el portapapeles. */
 export function LinkField({ value, onChange, onLookup }: LinkFieldProps) {
   const canReadClipboard = useSyncExternalStore(
     noopSubscribe,
@@ -28,7 +26,7 @@ export function LinkField({ value, onChange, onLookup }: LinkFieldProps) {
       const text = await navigator.clipboard.readText();
       if (text) onLookup(text);
     } catch {
-      // Permiso denegado: la persona puede pegar a mano en el campo
+      // Clipboard permission denied: the user can still paste by hand
     }
   }
 

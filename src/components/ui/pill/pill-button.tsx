@@ -3,7 +3,6 @@ import { pillClassName, type PillStyleProps } from "./pill-styles";
 
 type PillButtonProps = PillStyleProps & React.ButtonHTMLAttributes<HTMLButtonElement>;
 
-/** Botón en forma de píldora (acción). Para navegar usá PillLink. */
 export function PillButton({
   variant,
   size,

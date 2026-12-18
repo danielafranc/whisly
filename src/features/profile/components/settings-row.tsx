@@ -5,11 +5,9 @@ import { cn } from "@/lib/cn";
 type SettingsRowProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   icon: React.ReactNode;
   label: string;
-  /** "danger" para acciones destructivas (rojo, sin flecha). */
   tone?: "default" | "danger";
 };
 
-/** Fila tocable de ajustes: ícono + texto (+ flecha si lleva a otra pantalla). */
 export function SettingsRow({ icon, label, tone = "default", type = "button", className, ...rest }: SettingsRowProps) {
   const danger = tone === "danger";
   return (

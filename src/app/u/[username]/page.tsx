@@ -20,7 +20,6 @@ export async function generateMetadata({ params }: PageProps<"/u/[username]">): 
   };
 }
 
-/** El link que se comparte: el perfil muestra la lista única de la persona. */
 async function ProfileWishlist({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params;
   const data = await getWishlistByUsername(await createClient(), username);

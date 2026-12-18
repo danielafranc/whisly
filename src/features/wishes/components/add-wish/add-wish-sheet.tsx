@@ -7,10 +7,6 @@ import { AddWishForm } from "./add-wish-form";
 
 const HOME = "/dashboard";
 
-/**
- * Sheet "Nuevo deseo". Si se agrega desde otra pestaña, vuelve a
- * "Mis deseos" para ver el deseo nuevo. Lee la URL: va dentro de <Suspense>.
- */
 export function AddWishSheet() {
   const { isOpen, close } = useAddWish();
   const pathname = usePathname();

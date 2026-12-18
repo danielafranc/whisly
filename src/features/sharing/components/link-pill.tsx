@@ -7,7 +7,6 @@ import { useAbsoluteUrl } from "../hooks/use-absolute-url";
 import { useClipboard } from "../hooks/use-clipboard";
 import { displayUrl } from "../lib/urls";
 
-/** Muestra el link para la bio con un botón para copiarlo. */
 export function LinkPill({ path }: { path: string }) {
   const url = useAbsoluteUrl(path);
   const { copied, copy } = useClipboard();

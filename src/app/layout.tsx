@@ -11,7 +11,6 @@ export const metadata: Metadata = {
   description:
     "Guardá productos de Amazon, Mercado Libre o cualquier tienda en una wishlist y compartila con un link.",
   openGraph: { siteName: APP_NAME, type: "website", locale: "es_AR" },
-  // Se puede "Agregar a pantalla de inicio" en iPhone y abre como app
   appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "default" },
   formatDetection: { telephone: false },
 };

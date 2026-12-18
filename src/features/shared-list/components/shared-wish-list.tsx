@@ -8,10 +8,9 @@ import { WishDetail } from "./wish-detail";
 
 type Selection = { itemId: string; startReserving: boolean } | null;
 
-/** Lista de deseos compartida + el sheet de detalle del deseo elegido. */
 export function SharedWishList({ items }: { items: SharedItem[] }) {
   const [selection, setSelection] = useState<Selection>(null);
-  // Se busca en cada render: después de reservar, la lista llega actualizada
+  // Look up by id on every render so the sheet shows fresh data after a reservation
   const selected = items.find((item) => item.id === selection?.itemId) ?? null;
 
   return (

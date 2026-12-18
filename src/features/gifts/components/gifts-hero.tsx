@@ -5,7 +5,6 @@ import { firstName, pluralize } from "@/lib/format";
 import type { GiftGroup } from "../types";
 import { GiftTiles } from "./gift-tiles";
 
-/** Tarjeta de vidrio con la primera persona: para quién, cuántos regalos y su lista. */
 export function GiftsHero({ group }: { group: GiftGroup }) {
   const count = group.gifts.length;
   return (

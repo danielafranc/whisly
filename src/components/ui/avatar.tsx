@@ -2,10 +2,6 @@ import { cn } from "@/lib/cn";
 import { initials } from "@/lib/format";
 import { toneFor } from "./tone";
 
-/**
- * Avatar con iniciales sobre un degradado pastel (siempre el mismo para la
- * misma persona) y borde blanco. Es decorativo: el nombre se muestra al lado.
- */
 export function Avatar({ name, size = 44, className }: { name: string; size?: number; className?: string }) {
   return (
     <span

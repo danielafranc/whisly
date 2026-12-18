@@ -7,7 +7,7 @@ import { safeFetch } from "./safe-fetch";
 import { APP_NAME, env } from "./env";
 import type { SharedWishlist } from "./types";
 
-/* Paleta "Pearl glass" (ver globals.css) */
+/* Copy of the globals.css palette: next/og can't use the app's CSS. */
 const C = {
   pearl: "#f4f2f7",
   tile: "#ece8f4",
@@ -32,15 +32,12 @@ async function loadFonts() {
   ];
 }
 
-/** Mercado Libre sirve .webp, que Satori no soporta; pedimos la versión .jpg */
+/** Mercado Libre serves .webp, which Satori can't render; ask for the .jpg. */
 function preferJpeg(url: string) {
   return /mlstatic\.com/.test(url) ? url.replace(/\.webp(\?.*)?$/i, ".jpg") : url;
 }
 
-/**
- * Descarga una imagen de producto y la devuelve como data URI.
- * Satori solo maneja jpeg/png de forma confiable: el resto se descarta.
- */
+/** Satori only handles JPEG/PNG reliably; anything else is dropped. */
 async function toDataUri(url: string | null): Promise<string | null> {
   if (!url) return null;
   try {
@@ -60,7 +57,7 @@ export async function loadListForImage(shareId: string) {
   const list = data as SharedWishlist | null;
   if (!list) return null;
 
-  // Hasta 4 fotos, priorizando lo que más quiere
+  // Up to 4 photos; the extra candidates cover images that fail to load
   const candidates = list.items.filter((i) => i.image_url).slice(0, 6);
   const images = (await Promise.all(candidates.map((i) => toDataUri(i.image_url))))
     .filter((x): x is string => Boolean(x))
@@ -69,7 +66,6 @@ export async function loadListForImage(shareId: string) {
   return { list, images };
 }
 
-/** Moño de trazo fino (misma marca que la app). */
 function Bow({ size, color = C.ink }: { size: number; color?: string }) {
   return (
     <svg
@@ -127,7 +123,6 @@ const titleStyle = {
   color: C.ink,
 };
 
-/** Imagen 1200x630 para la vista previa del link (WhatsApp, iMessage, X…) */
 export async function renderOgImage(shareId: string) {
   const [data, fonts] = await Promise.all([loadListForImage(shareId), loadFonts()]);
   const title = data?.list.wishlist.title ?? APP_NAME;
@@ -169,7 +164,6 @@ export async function renderOgImage(shareId: string) {
   );
 }
 
-/** Imagen 1080x1920 para historias de Instagram */
 export async function renderStoryImage(shareId: string) {
   const [data, fonts] = await Promise.all([loadListForImage(shareId), loadFonts()]);
   if (!data) return null;
@@ -239,7 +233,7 @@ export async function renderStoryImage(shareId: string) {
           ))}
         </div>
 
-        {/* Zona libre para el sticker de "Enlace" */}
+        {/* Empty band for Instagram's link sticker */}
         <div
           style={{
             display: "flex",

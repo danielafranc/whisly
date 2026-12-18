@@ -1,6 +1,5 @@
 import { Check } from "@/components/ui/icons";
 
-/** "Lo regalás vos": la reserva propia, con la opción de deshacerla. */
 export function MyReservationCard({ onUndo, busy }: { onUndo: () => void; busy: boolean }) {
   return (
     <div className="flex animate-pop items-center gap-3 rounded-3xl bg-reserved p-3 pl-4">

@@ -1,14 +1,9 @@
-/**
- * Nombre del producto deducido del link, para cuando la tienda bloquea y no
- * hay HTML que leer. Solo tiendas con un patrón de URL estable.
- */
-
 type Pattern = { host: RegExp; path: RegExp; keepCase?: boolean };
 
 const PATTERNS: Pattern[] = [
-  // /Kindle-Paperwhite/dp/B08N2ZL7PS — Amazon ya escribe el slug con mayúsculas
+  // /Kindle-Paperwhite/dp/B08N2ZL7PS (Amazon slugs are already capitalized)
   { host: /(^|\.)amazon\./, path: /\/([^/]+)\/(?:dp|gp\/product)\/[A-Z0-9]{10}/i, keepCase: true },
-  // /MLA-1386513329-auriculares-jbl-_JM y /auriculares-jbl/p/MLA19736215
+  // /MLA-1386513329-auriculares-jbl-_JM and /auriculares-jbl/p/MLA19736215
   { host: /(^|\.)mercadoli(?:b|v)re\./, path: /^\/[A-Z]{3}-?\d+-(.+?)(?:-_JM)?$/ },
   { host: /(^|\.)mercadoli(?:b|v)re\./, path: /\/([^/]+)\/p\/[A-Z]{3}\d+/ },
   // /ar/es/vestido-midi-satinado-p02183123.html

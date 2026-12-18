@@ -10,7 +10,6 @@ import { draftFromWish } from "../../lib/draft";
 import type { Wish } from "../../types";
 import { WishFormFields } from "../wish-form/wish-form-fields";
 
-/** Formulario "Editar deseo". Avisa con `onSaved` cuando se guardó. */
 export function EditWishForm({ wish, onSaved }: { wish: Wish; onSaved: () => void }) {
   const [state, action] = useActionState(async (previous: ActionState, formData: FormData) => {
     const result = await updateWish(wish.id, previous, formData);

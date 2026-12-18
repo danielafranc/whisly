@@ -3,7 +3,6 @@ import { firstName } from "@/lib/format";
 import type { GiftGroup } from "../types";
 import { GiftRow } from "./gift-row";
 
-/** Regalos para una persona: encabezado "Para X" + sus regalos. */
 export function GiftSection({ group }: { group: GiftGroup }) {
   return (
     <section className="relative">

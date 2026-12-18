@@ -1,6 +1,5 @@
 import { renderStoryImage } from "@/lib/og";
 
-/** GET /l/<shareId>/story → PNG 1080x1920 para subir a historias de Instagram */
 export async function GET(_req: Request, ctx: RouteContext<"/l/[shareId]/story">) {
   const { shareId } = await ctx.params;
   const image = await renderStoryImage(shareId);

@@ -4,7 +4,6 @@ import type { Gift } from "../types";
 
 const MAX_TILES = 3;
 
-/** Fotos superpuestas de los primeros regalos (como una pila). */
 export function GiftTiles({ gifts }: { gifts: Gift[] }) {
   return (
     <div aria-hidden className="flex">

@@ -7,7 +7,6 @@ const FEATURES = [
   { icon: GiftIcon, title: "Tus amigas reservan sin repetir" },
 ] as const;
 
-/** Las tres ideas de la app, en tarjetas de vidrio. */
 export function FeatureList() {
   return (
     <ul className="mt-12 grid gap-3 md:grid-cols-3">

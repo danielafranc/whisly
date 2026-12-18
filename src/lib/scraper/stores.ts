@@ -1,5 +1,3 @@
-/** Nombre de la tienda a partir de la URL. */
-
 const KNOWN_STORES: [RegExp, string][] = [
   [/(^|\.)amazon\.|(^|\.)amzn\./, "Amazon"],
   [/(^|\.)mercadolibre\.|(^|\.)mercadolivre\.|(^|\.)meli\.la$/, "Mercado Libre"],

@@ -1,12 +1,6 @@
 import { parsePrice } from "./values";
 
-/**
- * JSON-LD (schema.org) es la fuente más confiable de foto/nombre/precio, pero
- * muchas tiendas lo generan a mano con plantillas y sale JSON inválido
- * (Dyson mete saltos de línea crudos en "description"). Por eso se parsea en
- * dos pasadas: JSON.parse normal y, si falla, una reparación de los errores
- * típicos.
- */
+// Many stores emit invalid JSON-LD (Dyson: raw newlines), so a failed JSON.parse gets a repair pass.
 
 type JsonLdNode = Record<string, unknown>;
 
@@ -19,7 +13,6 @@ export type JsonLdProduct = {
 
 const PRODUCT_TYPES = new Set(["Product", "ProductGroup", "IndividualProduct", "ProductModel", "SomeProducts"]);
 
-/** Parsea un bloque <script type="application/ld+json">. null si no tiene arreglo. */
 export function parseJsonLd(text: string): unknown {
   const body = unwrap(text);
   if (!body) return null;
@@ -33,7 +26,7 @@ export function parseJsonLd(text: string): unknown {
   }
 }
 
-/** Saca envoltorios viejos: <!-- ... -->, //<![CDATA[ ... //]]> */
+/** Strips legacy wrappers: <!-- ... --> and //<![CDATA[ ... //]]> */
 function unwrap(text: string) {
   return text
     .trim()
@@ -49,11 +42,7 @@ function escapeControl(ch: string) {
   return CONTROL_ESCAPES[ch] ?? `\\u${ch.charCodeAt(0).toString(16).padStart(4, "0")}`;
 }
 
-/**
- * Recorre el texto una vez sabiendo si está dentro de un string y arregla:
- * caracteres de control crudos dentro de strings, escapes inválidos (\') y
- * comas finales antes de } o ].
- */
+/** One pass that escapes raw control chars inside strings, drops invalid escapes (\') and trailing commas. */
 function repairJson(text: string) {
   const closesNext = /\s*[}\]]/y;
   let out = "";
@@ -79,14 +68,13 @@ function repairJson(text: string) {
     if (ch === '"') inString = true;
     if (ch === ",") {
       closesNext.lastIndex = i + 1;
-      if (closesNext.test(text)) continue; // coma final
+      if (closesNext.test(text)) continue; // trailing comma
     }
     out += ch;
   }
   return out;
 }
 
-/** Todos los nodos: arrays, @graph y mainEntity (WebPage → Product). */
 function flatten(data: unknown): JsonLdNode[] {
   if (Array.isArray(data)) return data.flatMap(flatten);
   if (!data || typeof data !== "object") return [];
@@ -112,7 +100,6 @@ function text(v: unknown): string | null {
   return null;
 }
 
-/** image puede ser string, array, ImageObject ({url} o {contentUrl}) o mezcla. */
 function imageUrls(v: unknown): string[] {
   if (typeof v === "string") return v.trim() ? [v.trim()] : [];
   if (Array.isArray(v)) return v.flatMap(imageUrls);
@@ -123,7 +110,6 @@ function imageUrls(v: unknown): string[] {
   return [];
 }
 
-/** Misma página ignorando query, hash y la barra final. */
 function samePage(candidate: unknown, pageUrl: string) {
   if (typeof candidate !== "string") return false;
   try {
@@ -136,10 +122,6 @@ function samePage(candidate: unknown, pageUrl: string) {
   }
 }
 
-/**
- * El Product principal de la página. Si hay varios (productos relacionados),
- * gana el que apunta a esta URL; si no, el primero.
- */
 function findProduct(nodes: JsonLdNode[], pageUrl: string) {
   const products = nodes.filter(isProduct);
   return products.find((p) => samePage(p.url, pageUrl) || samePage(p["@id"], pageUrl)) ?? products[0] ?? null;

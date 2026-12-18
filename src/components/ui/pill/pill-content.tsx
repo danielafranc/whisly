@@ -1,7 +1,6 @@
 import { Orb } from "../orb";
 import { ORB_SIZE, type PillStyleProps } from "./pill-styles";
 
-/** Contenido de una píldora: texto + orbe (inicio/fin) o ícono simple. */
 export function PillContent({
   orb,
   orbPosition = "end",

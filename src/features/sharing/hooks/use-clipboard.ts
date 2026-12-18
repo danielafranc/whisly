@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-/** Copia texto al portapapeles y marca `copied` por un rato (para el feedback). */
 export function useClipboard(resetAfterMs = 1800) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);

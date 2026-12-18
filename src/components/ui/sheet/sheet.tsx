@@ -15,13 +15,7 @@ type SheetProps = {
   children: React.ReactNode;
 };
 
-/**
- * Sheet flotante estilo iOS 26: panel de vidrio separado de los bordes que
- * sube desde abajo (centrado en pantallas grandes).
- * Cierre: X arriba a la izquierda, tocar afuera, Escape o deslizar hacia abajo.
- * El contenido se monta solo mientras está abierto, así cada apertura
- * arranca con el estado limpio.
- */
+/** Children mount only while open, so each opening starts with fresh state. */
 export function Sheet({ open, onClose, title, children }: SheetProps) {
   const titleId = useId();
   const drag = useDragToDismiss(onClose);

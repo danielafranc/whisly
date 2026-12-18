@@ -1,4 +1,3 @@
-/** Tarjeta de vidrio de login y onboarding: título + acción opcional + contenido. */
 export function AuthCard({
   title,
   action,

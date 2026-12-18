@@ -8,7 +8,6 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import type { ActionState } from "@/lib/types";
 import { updateProfile } from "../actions";
 
-/** Cambiar el nombre visible (el @usuario es el ID y no se edita). */
 export function EditProfileForm({ displayName, onSaved }: { displayName: string; onSaved: () => void }) {
   const [state, action] = useActionState(async (previous: ActionState, formData: FormData) => {
     const result = await updateProfile(previous, formData);

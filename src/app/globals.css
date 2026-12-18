@@ -3,45 +3,31 @@
 @import "@fontsource-variable/fraunces/full-italic.css";
 @import "@fontsource-variable/inter";
 
-/*
- * Wishly · sistema visual "Pearl glass"
- * - Estructura de iOS 26: títulos grandes, sheets flotantes, tab bar en cápsula.
- * - Fondo perla con brillos suaves (lila, rubor, bruma), tinta casi negra.
- * - El rosa aparece solo como "orbe" joya (botones activos y acentos).
- * - Vidrio (glass) para navegación y tarjetas de resumen; el contenido va en `card`.
- */
 @theme {
-  /* Superficies */
   --color-pearl: #f4f2f7;
   --color-fill: #efedf2;
   --color-sep: #ece9f0;
   --color-night: #1c1a21;
 
-  /* Brillos del fondo */
   --color-glow-lilac: #e2daf7;
   --color-glow-blush: #f8dce6;
   --color-glow-haze: #e9e4f6;
 
-  /* Texto */
   --color-ink: #18161d;
   --color-ink-2: #625d6c;
   --color-ink-3: #a9a4b2;
 
-  /* Orbe (único acento rosa) */
   --color-orb-light: #ffc9da;
   --color-orb: #ee8db0;
   --color-orb-deep: #d4618c;
 
-  /* Estados */
   --color-reserved: #e3f3ea;
   --color-reserved-ink: #1f6b47;
   --color-danger: #b42440;
   --color-danger-soft: #fbecef;
 
-  /* Placeholder de productos sin foto */
   --color-tile: #ece8f4;
 
-  /* SF Pro en dispositivos Apple; Inter en el resto */
   --font-sans:
     -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter Variable",
     system-ui, sans-serif;
@@ -96,7 +82,6 @@
     font-size: 17px;
     line-height: 1.35;
     -webkit-font-smoothing: antialiased;
-    /* Fondo perla con tres brillos suaves */
     background:
       radial-gradient(420px 380px at 100% 0%, var(--color-glow-lilac) 0%, transparent 70%),
       radial-gradient(400px 360px at 0% 22%, var(--color-glow-blush) 0%, transparent 70%),
@@ -104,7 +89,7 @@
       var(--color-pearl);
     background-repeat: no-repeat;
   }
-  /* iOS hace zoom en inputs con letra < 16px: todos van a 17px */
+  /* iOS zooms into inputs under 16px, so every input uses 17px */
   input,
   select,
   textarea {
@@ -123,7 +108,6 @@
   }
 }
 
-/* ---------- Tipografía ---------- */
 @utility large-title {
   font-size: 34px;
   line-height: 41px;
@@ -140,8 +124,6 @@
   letter-spacing: -0.02em;
 }
 
-/* ---------- Superficies ---------- */
-/* Vidrio claro: navegación, login y tarjetas de resumen (hero) */
 @utility glass {
   background: rgb(255 255 255 / 0.55);
   -webkit-backdrop-filter: blur(28px) saturate(170%);
@@ -151,25 +133,21 @@
     inset 0 1px 0 rgb(255 255 255 / 0.9),
     0 20px 50px rgb(52 40 80 / 0.1);
 }
-/* Vidrio oscuro: cápsula de la tab bar */
 @utility glass-night {
   background: rgb(28 26 33 / 0.9);
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
   box-shadow: 0 16px 40px rgb(24 22 29 / 0.22);
 }
-/* Tarjeta de contenido (sin blur) */
 @utility card {
   background: rgb(255 255 255 / 0.76);
   border: 1px solid rgb(255 255 255 / 0.9);
   box-shadow: 0 10px 30px rgb(52 40 80 / 0.06);
 }
-/* Sombra mínima de los elementos blancos sobre vidrio */
 @utility lift {
   box-shadow: 0 1px 3px rgb(24 22 29 / 0.08);
 }
 
-/* ---------- Degradados de marca ---------- */
 @utility bg-orb {
   background: radial-gradient(
     circle at 30% 25%,
@@ -189,7 +167,6 @@
   );
 }
 
-/* Tonos pastel para avatares y productos sin foto (se eligen por hash) */
 @utility tone-lilac {
   background: linear-gradient(135deg, #e6defa 0%, #f9e2eb 100%);
 }
@@ -203,8 +180,6 @@
   background: linear-gradient(135deg, #f9e2eb 0%, #e6defa 100%);
 }
 
-/* ---------- Controles ---------- */
-/* Interacción común de todo lo tocable en forma de píldora */
 @utility pressable {
   transition:
     transform 260ms var(--ease-spring),
@@ -219,7 +194,6 @@
     cursor: not-allowed;
   }
 }
-/* Campo en forma de píldora: ícono + input + acción opcional */
 @utility pill-field {
   display: flex;
   align-items: center;

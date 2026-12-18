@@ -10,13 +10,10 @@ import { ReservedBadge } from "./reserved-badge";
 
 type SharedWishRowProps = {
   item: SharedItem;
-  /** Abre el detalle del deseo. */
   onOpen: () => void;
-  /** Abre el detalle directo en el paso de reservar. */
   onReserve: () => void;
 };
 
-/** Fila de la lista compartida: foto + nombre + "Lo regalo yo" / "Reservado". */
 export function SharedWishRow({ item, onOpen, onReserve }: SharedWishRowProps) {
   const localToken = useLocalReservationToken(item.id);
   const state = reservationState(item, Boolean(localToken));

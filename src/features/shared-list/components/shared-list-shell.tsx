@@ -3,7 +3,6 @@ import { DecorOrb } from "@/components/brand/decor-orb";
 import { Wordmark } from "@/components/brand/wordmark";
 import { APP_NAME } from "@/lib/env";
 
-/** Marco de las páginas públicas (lista compartida): logo chico arriba. */
 export function SharedListShell({ children }: { children: React.ReactNode }) {
   return (
     <main className="relative mx-auto w-full max-w-xl flex-1 overflow-x-clip px-5 pt-[max(56px,env(safe-area-inset-top))] pb-36">

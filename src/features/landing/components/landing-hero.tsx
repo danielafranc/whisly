@@ -3,7 +3,6 @@ import { ChevronRight } from "@/components/ui/icons";
 import { PillLink } from "@/components/ui/pill/pill-link";
 import { APP_NAME } from "@/lib/env";
 
-/** Portada: promesa de la app, caja de regalo y llamado a crear la lista. */
 export function LandingHero() {
   return (
     <section className="relative flex flex-col items-center pt-10 text-center">

@@ -38,12 +38,11 @@ export type Item = {
   updated_at: string;
 };
 
-/** Lo que devuelve la RPC get_shared_wishlist */
 export type SharedItem = Pick<
   Item,
   "id" | "url" | "title" | "image_url" | "price" | "currency" | "store" | "notes" | "priority" | "quantity"
 > & {
-  /** null cuando quien mira es la dueña (no se arruina la sorpresa) */
+  /** null when the viewer is the owner, so reservations stay a surprise. */
   reserved_quantity: number | null;
   reserved_by_me: boolean;
 };

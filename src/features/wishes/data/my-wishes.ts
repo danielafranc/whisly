@@ -5,7 +5,6 @@ import { findDefaultWishlist } from "./default-wishlist";
 
 const WISH_COLUMNS = "id, url, title, image_url, price, currency, store, notes";
 
-/** La lista única de la persona con sus deseos, del más nuevo al más viejo. */
 export async function getMyWishlist(supabase: SupabaseClient, ownerId: string) {
   const wishlist = await findDefaultWishlist(supabase, ownerId);
   if (!wishlist) return { wishlist: null, wishes: [] as Wish[] };
@@ -19,7 +18,6 @@ export async function getMyWishlist(supabase: SupabaseClient, ownerId: string) {
   return { wishlist, wishes: (data ?? []) as Wish[] };
 }
 
-/** Cantidad de deseos de la lista única (para el perfil). */
 export async function countMyWishes(supabase: SupabaseClient, ownerId: string) {
   const wishlist = await findDefaultWishlist(supabase, ownerId);
   if (!wishlist) return { wishlist: null, count: 0 };
