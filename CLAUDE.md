@@ -26,8 +26,10 @@ npm run lint
 npm run typecheck    # run `npx next typegen` first if PageProps/LayoutProps types are missing
 npm test             # Vitest: scraper parsing, anti-SSRF, and the pure logic in src/**/__tests__
 npm run test:db      # runs all migrations in PGlite (real Postgres in WASM) + RLS/RPC/Storage checks (stubs auth/storage, mirrors Supabase default privileges)
+npm run test:e2e     # Playwright, mobile Chromium, against `npm run dev` + the Supabase in .env.local (needs SUPABASE_SECRET_KEY in .env.e2e.local)
+node e2e/summarize.mjs  # short summary of the last e2e run
 ```
-Always run lint, typecheck, `npm test` and `npm run test:db` after changes to the respective areas.
+Always run lint, typecheck, `npm test` and `npm run test:db` after changes to the respective areas. After changing a user-facing flow, run `npm run test:e2e` (or ask for the `e2e-tester` agent) and update the specs if copy/labels changed on purpose.
 
 ## Structure
 ```
@@ -37,6 +39,9 @@ supabase/migrations/0003_wish_photos.sql   public Storage bucket `wish-photos` +
 supabase/migrations/0004_restrict_my_reservations.sql  revokes anon EXECUTE on my_reservations()
 supabase/migrations/0005_default_list_public.sql  data fix: makes the default list of pre-redesign accounts public
 supabase/tests/rls.test.mjs                DB security tests (add a case for every policy/RPC change)
+e2e/                                       Playwright end-to-end tests (see "E2E tests" below and e2e/README.md)
+.claude/agents/e2e-tester.md               subagent that runs the e2e suite, reviews generated images/screenshots and diagnoses failures
+.github/workflows/ci.yml                   CI on every PR and push to main: jobs "Checks" (lint, types, unit, db) and "E2E"
 src/proxy.ts                               Next 16 "proxy" (formerly middleware): refreshes session, guards /dashboard and /onboarding
 src/lib/supabase/{server,client,proxy,anon}.ts
 src/lib/scraper/                           product page reading (see "Scraper" below)
@@ -85,6 +90,14 @@ Rules: a component has one job; anything stateful lives in a hook; pure logic go
 - All security-definer functions use `set search_path = ''` and explicit grants.
 - `/api/metadata` requires auth (otherwise it is an open proxy). Any server-side fetch of user-supplied URLs must go through `safeFetch`.
 - `safeFetch` decides with `isPublicIP` (`src/lib/public-ip.ts`), which compares bits with `net.BlockList`. Never match IPs as text: `new URL()` rewrites `[::ffff:127.0.0.1]` to `[::ffff:7f00:1]`, which slipped past the old regex. IPv6 is an allowlist (global unicast `2000::/3` only), so every IPv4-inside-IPv6 form (mapped, compatible, NAT64, 6to4, Teredo) is rejected.
+
+## E2E tests
+- Specs in `e2e/*.spec.ts` (test names and comments in Spanish), helpers in `e2e/support/`. Import `test`/`expect` from `support/fixtures`, not from `@playwright/test`: it adds `users` (throwaway accounts created via the admin API, deleted with their Storage photos after each test) and `openDevice(label)` (another phone: fresh context, no session).
+- Login: the UI flow is real; only the `/auth/v1/otp` "send code" request is intercepted (no emails). The code comes from `auth.admin.generateLink` (`email_otp`). Non-auth specs sign in with the magic link (`/auth/confirm?token_hash=...`).
+- `navigator.share`/`canShare`/clipboard are stubbed and logged (`support/device.ts`): assert what would be handed to Instagram/WhatsApp. `/api/metadata` is mocked with `page.route` in the browser; the real scraper is covered by Vitest fixtures.
+- Story/OG images are checked for size and for the product photo (solid `PRODUCT_COLOR` PNG, pixel coverage). They are saved in `test-results/e2e/<test>/` so a human or the agent can look at them.
+- Test accounts use the `wishly-e2e+` email prefix; cleanup only ever touches that prefix. Select by role/label (accessible names), never by CSS classes.
+- CI (`.github/workflows/ci.yml`): E2E runs against a production build (`npm run build`, then Playwright starts `npm run start` when `CI` is set). For now it uses the app's only Supabase project (no real users yet, one set of migrations): repo secrets `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`. Plan once there are real users: a separate test project, by changing only those secret values (see e2e/README.md). The job names `Checks` and `E2E` are required checks in the GitHub ruleset and in Vercel Deployment Checks: renaming them silently drops the gate. Keep the `pull_request` trigger (never `pull_request_target`, the repo is public).
 
 ## Scraper
 - Image = ranking, not a fallback chain. Every source adds candidates with a base score: JSON-LD Product 100 > store-specific (Amazon `#landingImage`) 95 > microdata 85 > og:image 80 > twitter:image 70 > image_src/meta 60 > loose `<img>` 30. Penalties for logo/icon/background/placeholder words and known-small sizes; SVGs, tracking pixels and `<100px` are dropped. A loose `<img>` only counts if its alt/filename names the product. Same URL from several declared sources gets a small bonus (`<img>` doesn't count as a declaration).

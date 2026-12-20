@@ -1,0 +1,124 @@
+# CI: corre en cada PR y en cada push a main.
+# - "Checks" y "E2E" son los checks que hay que marcar como obligatorios en el
+#   ruleset de main (GitHub) y en Deployment Checks (Vercel). Si se les cambia
+#   el nombre, hay que volver a elegirlos en los dos lados.
+# - Usa `pull_request` (nunca `pull_request_target`): los PRs desde forks no
+#   reciben los secretos de Supabase.
+# Configuración inicial: e2e/README.md → "CI".
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# En un PR, un push nuevo cancela la corrida anterior. En main no: cada commit
+# necesita su resultado para que Vercel lo publique.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        # Genera los tipos de rutas de Next (PageProps, LayoutProps)
+        run: |
+          npx next typegen
+          npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Database tests (PGlite)
+        run: npm run test:db
+
+  e2e:
+    name: E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Los PRs desde forks no tienen secretos: el e2e se saltea y vuelve a
+    # correr (con secretos) en el push a main, antes de publicar.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    env:
+      # Por ahora, el mismo proyecto de Supabase que la app: los tests crean y
+      # borran cuentas wishly-e2e+… (nunca tocan otras). Para pasar a un
+      # proyecto aparte, solo se cambian los valores de estos secretos.
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Check secrets
+        run: |
+          missing=""
+          for name in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY SUPABASE_SECRET_KEY; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Faltan secretos del repo:$missing. Ver e2e/README.md → CI."
+            exit 1
+          fi
+
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('./node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        id: browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Install Chromium
+        if: steps.browsers.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - name: Install Chromium system dependencies
+        if: steps.browsers.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+
+      # Build de producción: el e2e prueba lo mismo que se publica en Vercel
+      - name: Build
+        run: npm run build
+      - name: E2E tests
+        run: npm run test:e2e
+
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo '### E2E'
+            echo '```'
+            node e2e/summarize.mjs || true
+            echo '```'
+            echo 'Reporte, capturas e imágenes generadas (historia de Instagram, vista previa del link): artifact `e2e-report`.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 14
+          if-no-files-found: ignore
