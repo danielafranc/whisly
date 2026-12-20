@@ -147,7 +147,8 @@ test("de punta a punta: ingresar, agregar un deseo, compartirlo en Instagram y q
     guest = await openDevice("invitada");
     await guest.goto(sharedLink);
     await expect(guest.getByRole("heading", { level: 1, name: owner.displayName })).toBeVisible();
-    await expect(guest.getByText(`@${owner.username}`)).toBeVisible();
+    // Exacto: Next manda el <title> ("Los deseos de … (@usuario)") dentro del body, y también contiene el @usuario
+    await expect(guest.getByText(`@${owner.username}`, { exact: true })).toBeVisible();
     await expect(guest.getByText("Así ven tu lista")).toHaveCount(0);
 
     const row = guest.getByRole("listitem").filter({ hasText: product.title });
