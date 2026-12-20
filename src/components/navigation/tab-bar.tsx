@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { ScrollEdge } from "@/components/layout/scroll-edge";
 import { TabBarLink } from "./tab-bar-link";
 import { TABS } from "./tabs";
 
@@ -16,10 +17,7 @@ export function TabBar({ action }: { action?: React.ReactNode }) {
   return (
     <>
       {/* Fundido para que el contenido no choque con la barra */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[150px] bg-linear-to-b from-pearl/0 to-pearl/90 to-70%"
-      />
+      <ScrollEdge edge="bottom" />
       <nav
         aria-label="Navegación principal"
         className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-xl justify-center gap-2.5 px-5 pb-[max(28px,env(safe-area-inset-bottom))]"

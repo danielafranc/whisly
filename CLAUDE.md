@@ -63,7 +63,7 @@ src/components/                            generic, domain-free building blocks
                                            TextAreaField, IconButton, IconChip, Orb, Avatar, ProductImage, icons
   brand/                                   BowMark, Wordmark, GiftBox (login illustration), DecorOrb
   navigation/                              TabBar, TabBarLink, tabs.ts
-  layout/                                  ScreenHeader
+  layout/                                  ScreenHeader, ScrollEdge
 
 src/features/<domain>/                     one folder per domain:
   actions.ts ("use server"), schema.ts (Zod), types.ts,
@@ -116,6 +116,7 @@ Rules: a component has one job; anything stateful lives in a hook; pure logic go
 - Components using `usePathname`/`useSearchParams` (TabBar, AddWishSheet) must also be inside Suspense.
 - Mutations: Server Actions + `refresh()` from `next/cache`. "Close the sheet on success" is done inside the `useActionState` callback, not in a `useEffect` (lint rule `react-hooks/set-state-in-effect`).
 - `notFound()` inside a streamed Suspense boundary returns HTTP 200 with the not-found UI (known PPR behavior).
+- On Windows the dev server can miss file changes and keep serving an old compile, even after a restart (Turbopack's disk cache). Stop it, delete `.next` and start again.
 - Bundled Next docs live in `node_modules/next/dist/docs/` — check them before assuming APIs from older versions.
 
 ## Design system: "Pearl glass" (iOS look, soft gradients, little pink)
@@ -125,6 +126,7 @@ Tokens live in `@theme` in `src/app/globals.css`. Reuse tokens and utilities; do
 - Pink is an accent, never a surface: it shows up only as the orb (inside pills, active tab, avatar ring, decor).
 - Building blocks: `PillButton`/`PillLink` (variants dark | light | outline | glass, optional orb at start or end), `PillField`, `TextAreaField`, `IconButton` (needs `label`), `ActionTile` (icon above label, used for Compartir / Historia), `Toast` (top notice above sheets, e.g. "Link copiado"), `Sheet` (floating inset panel, X button, swipe down, Escape, tap outside). Every add/edit/reserve flow is a `Sheet`.
 - Glass is for navigation and summary cards (hero, profile link card), never for list content.
+- Scroll edge effect (iOS 26 "soft" style): `ScrollEdge` at the top and bottom of the dashboard and the shared list. Content blurs and fades into the screen edges (progressive blur = 5 masked `backdrop-filter` layers, 1px to 16px, + a light pearl tint, `scroll-edge` utility; a strong tint paints over the blur and the effect looks like a plain fade). The top edge fades in over the first 40px of scroll (scroll-driven animation; always on where unsupported). Never put opacity, filter or mask on the `.scroll-edge` container: it becomes a backdrop root and the blur stops seeing the page.
 - No secondary/explanatory text in screens: titles and actions only.
 - Inputs are 17px minimum (prevents iOS zoom on focus).
 - Serif (`serif-soft`) only for brand moments: wordmark, empty states, the shared list title. Everything else is SF/Inter.
