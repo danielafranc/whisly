@@ -108,7 +108,10 @@
     line-height: 1.35;
     -webkit-font-smoothing: antialiased;
     /* Fondo perla con tres brillos suaves */
+    /* The glows fade out at the page edges: the overscroll bounce gap is painted flat pearl */
     background:
+      linear-gradient(var(--color-pearl), transparent 140px),
+      linear-gradient(to top, var(--color-pearl), transparent 140px),
       radial-gradient(420px 380px at 100% 0%, var(--color-glow-lilac) 0%, transparent 70%),
       radial-gradient(400px 360px at 0% 22%, var(--color-glow-blush) 0%, transparent 70%),
       radial-gradient(520px 420px at 50% 105%, var(--color-glow-haze) 0%, transparent 70%),
@@ -178,6 +181,86 @@
 /* Sombra mínima de los elementos blancos sobre vidrio */
 @utility lift {
   box-shadow: 0 1px 3px rgb(24 22 29 / 0.08);
+}
+
+/* ---------- Scroll edge effect ---------- */
+@property --edge-reveal {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@keyframes edge-reveal {
+  from {
+    --edge-reveal: 0;
+  }
+}
+/* Progressive blur: stacked backdrop blurs, each masked to a band, stronger toward the edge */
+@utility scroll-edge {
+  position: fixed;
+  inset-inline: 0;
+  z-index: 30;
+  pointer-events: none;
+  /* No opacity, filter or mask on this element: it would hide the page from the layers' backdrop-filter */
+  & > * {
+    position: absolute;
+    inset: 0;
+  }
+  & > :not(:last-child) {
+    -webkit-mask-image: linear-gradient(var(--edge-dir), var(--edge-mask));
+    mask-image: linear-gradient(var(--edge-dir), var(--edge-mask));
+    -webkit-backdrop-filter: blur(calc(var(--edge-blur) * var(--edge-reveal)));
+    backdrop-filter: blur(calc(var(--edge-blur) * var(--edge-reveal)));
+  }
+  & > :nth-child(1) {
+    --edge-blur: 1px;
+    --edge-mask: transparent 0%, #000 12.5%, #000 25%, transparent 37.5%;
+  }
+  & > :nth-child(2) {
+    --edge-blur: 2px;
+    --edge-mask: transparent 12.5%, #000 25%, #000 37.5%, transparent 50%;
+  }
+  & > :nth-child(3) {
+    --edge-blur: 4px;
+    --edge-mask: transparent 25%, #000 37.5%, #000 50%, transparent 62.5%;
+  }
+  & > :nth-child(4) {
+    --edge-blur: 8px;
+    --edge-mask: transparent 37.5%, #000 50%, #000 62.5%, transparent 75%;
+  }
+  & > :nth-child(5) {
+    --edge-blur: 16px;
+    --edge-mask: transparent 50%, #000 62.5%;
+  }
+  /* Light tint only: a strong fade would paint over the blur */
+  & > :last-child {
+    background: linear-gradient(
+      var(--edge-dir),
+      transparent 20%,
+      color-mix(in oklab, var(--color-pearl) 65%, transparent)
+    );
+    opacity: var(--edge-reveal);
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    & > :not(:last-child) {
+      display: none;
+    }
+  }
+}
+/* Like iOS, the top edge shows up only once content scrolls under it */
+@utility scroll-edge-top {
+  top: 0;
+  height: calc(env(safe-area-inset-top) + 72px);
+  --edge-dir: to top;
+  @supports (animation-timeline: scroll()) {
+    animation: edge-reveal linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 40px;
+  }
+}
+@utility scroll-edge-bottom {
+  bottom: 0;
+  height: 170px;
+  --edge-dir: to bottom;
 }
 
 /* ---------- Degradados de marca ---------- */
