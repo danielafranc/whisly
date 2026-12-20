@@ -66,6 +66,7 @@ Estilo iOS, limpio y con poco rosa:
 | `npm run build` | Build de producción |
 | `npm test` | Tests del scraper, de la protección anti-SSRF y de la lógica pura de cada feature (Vitest) |
 | `npm run test:db` | Corre la migración en un Postgres real embebido (PGlite) y prueba las reglas de RLS, reservas y Storage |
+| `npm run test:e2e` | Recorridos completos en un teléfono emulado (Playwright): ingreso, agregar, compartir/historia, lista compartida, reservas. Necesita `.env.e2e.local`, ver [e2e/README.md](e2e/README.md) |
 | `npm run lint` / `npm run typecheck` | ESLint / TypeScript |
 
 ## Estructura
@@ -74,6 +75,7 @@ Estilo iOS, limpio y con poco rosa:
 supabase/migrations/0001_init.sql   Tablas, RLS y funciones (RPC)
 supabase/migrations/0003_wish_photos.sql  Bucket público wish-photos + políticas (cada una escribe en su carpeta)
 supabase/tests/rls.test.mjs         Tests de seguridad de la base
+e2e/                                Tests end-to-end (Playwright) + .claude/agents/e2e-tester.md, el agente que los corre
 src/proxy.ts                        Refresca la sesión y protege /dashboard y /onboarding
 src/lib/scraper/                    Lectura del producto: ranking de fotos, JSON-LD tolerante, detección de bloqueos
 src/lib/safe-fetch.ts               fetch con bloqueo de IPs privadas, redirects validados, timeout
