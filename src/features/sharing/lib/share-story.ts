@@ -1,6 +1,6 @@
 /** Genera la imagen para historias de Instagram (/l/<shareId>/story). */
 export async function fetchStoryImage(shareId: string, signal?: AbortSignal) {
-  const response = await fetch(`/l/${shareId}/story`, { signal });
+  const response = await fetch(`/l/${shareId}/story`, { signal, cache: "no-store" });
   if (!response.ok) throw new Error("story_failed");
   const blob = await response.blob();
   return new File([blob], `wishlist-${shareId}.png`, { type: "image/png" });
