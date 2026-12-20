@@ -66,7 +66,7 @@ export const test = base.extend<Fixtures>({
     await provide(async (label, { canShareFiles = true } = {}) => {
       const context = await browser.newContext({ ...devices[DEVICE], baseURL: e2eConfig().baseURL, locale: "es-AR" });
       await installDeviceStubs(context, { canShareFiles });
-      await context.tracing.start({ screenshots: true, snapshots: true });
+      // Playwright ya graba el trace de este contexto (trace: retain-on-failure): no llamar a tracing.start
       const page = await context.newPage();
       opened.push({ label, context, page });
       return page;
@@ -79,9 +79,6 @@ export const test = base.extend<Fixtures>({
         const path = testInfo.outputPath(`${label}-failed.png`);
         const saved = await page.screenshot({ path, fullPage: true }).catch(() => null);
         if (saved) await testInfo.attach(`${label}-failed.png`, { path, contentType: "image/png" });
-        await context.tracing.stop({ path: testInfo.outputPath(`trace-${label}.zip`) });
-      } else {
-        await context.tracing.stop();
       }
       await context.close();
     }

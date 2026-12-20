@@ -34,7 +34,8 @@ test.describe("ingreso", () => {
     await page.getByRole("button", { name: "Continuar" }).click();
     await page.getByLabel("Código", { exact: true }).fill("000000");
     await page.getByRole("button", { name: "Entrar" }).click();
-    await expect(page.getByRole("alert")).toHaveText("El código no es válido o ya venció.");
+    // El anunciador de rutas de Next también tiene role="alert"
+    await expect(page.getByRole("alert").filter({ hasText: "El código no es válido o ya venció." })).toBeVisible();
     await expect(page).toHaveURL(/\/login/);
   });
 
