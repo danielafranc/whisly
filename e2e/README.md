@@ -9,6 +9,7 @@ Prueban la app de verdad, en un teléfono emulado (Chromium, Pixel 7), contra la
 | `wishes.spec.ts` | Editar y borrar un deseo |
 | `reservations.spec.ts` | Reservas: otros invitados ven "Reservado", **la dueña no ve nada**, la reserva queda en la cuenta de quien regala, deshacer; reserva sin cuenta |
 | `share.spec.ts` | "Historia" descarga la imagen si el navegador no comparte archivos; 404 de una lista que no existe |
+| `scroll-edge.spec.ts` | Bordes al hacer scroll: en Mis deseos y en la lista compartida, un nombre que pasa bajo el borde de arriba o de abajo se ve más suave que en el medio de la pantalla; la primera y la última fila de la página son color perla, así el rebote no muestra una línea. No mide la fuerza del blur (ver CLAUDE.md). |
 
 ## Puesta en marcha (una vez)
 

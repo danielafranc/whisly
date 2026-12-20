@@ -55,6 +55,31 @@ export function pngSize(bytes: Buffer) {
 }
 
 /**
+ * El salto de luminancia más grande entre dos píxeles vecinos (0-255).
+ * Un texto nítido pasa de 100; el mismo texto desenfocado queda muy por debajo.
+ */
+export async function sharpness(page: Page, image: Buffer) {
+  return page.evaluate(async (base64) => {
+    const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+    const bitmap = await createImageBitmap(new Blob([bytes]));
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Canvas no disponible");
+    context.drawImage(bitmap, 0, 0);
+    const { data, width, height } = context.getImageData(0, 0, bitmap.width, bitmap.height);
+    const luminance = (i: number) => 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    let max = 0;
+    for (let y = 0; y < height; y++) {
+      for (let x = 1; x < width; x++) {
+        const i = (y * width + x) * 4;
+        max = Math.max(max, Math.abs(luminance(i) - luminance(i - 4)));
+      }
+    }
+    return max;
+  }, image.toString("base64"));
+}
+
+/**
  * Qué fracción de los píxeles de la imagen es del color `rgb` (± tolerancia).
  * Se decodifica en el navegador del test, así no hace falta otra dependencia.
  */
