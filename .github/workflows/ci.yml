@@ -54,10 +54,12 @@ jobs:
     # correr (con secretos) en el push a main, antes de publicar.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     env:
-      # Proyecto de Supabase SOLO para tests: los tests crean y borran cuentas
-      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.E2E_SUPABASE_PUBLISHABLE_KEY }}
-      SUPABASE_SECRET_KEY: ${{ secrets.E2E_SUPABASE_SECRET_KEY }}
+      # Por ahora, el mismo proyecto de Supabase que la app: los tests crean y
+      # borran cuentas wishly-e2e+… (nunca tocan otras). Para pasar a un
+      # proyecto aparte, solo se cambian los valores de estos secretos.
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
       NEXT_PUBLIC_SITE_URL: http://localhost:3000
     steps:
       - uses: actions/checkout@v7
@@ -74,7 +76,7 @@ jobs:
             [ -n "${!name}" ] || missing="$missing $name"
           done
           if [ -n "$missing" ]; then
-            echo "::error::Faltan secretos del repo (E2E_SUPABASE_URL, E2E_SUPABASE_PUBLISHABLE_KEY, E2E_SUPABASE_SECRET_KEY). Ver e2e/README.md → CI. Vacíos:$missing"
+            echo "::error::Faltan secretos del repo:$missing. Ver e2e/README.md → CI."
             exit 1
           fi
 

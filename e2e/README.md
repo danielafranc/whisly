@@ -48,14 +48,25 @@ GitHub Actions es gratis en repos públicos. En repos privados del plan Free no 
 
 ### Configuración (una vez)
 
-1. **Supabase de prueba.** Crear otro proyecto (el plan gratis permite dos), por ejemplo `wishly-e2e`, y correr todas las migraciones de `supabase/migrations/` en el SQL Editor, en orden. No hace falta tocar el template del mail ni las URLs: los tests no mandan mails. Así la clave secreta que guarda GitHub no sirve para tocar cuentas reales.
-2. **Secretos en GitHub** (repo → Settings → Secrets and variables → Actions → New repository secret), con los datos del proyecto de prueba:
-   - `E2E_SUPABASE_URL`
-   - `E2E_SUPABASE_PUBLISHABLE_KEY`
-   - `E2E_SUPABASE_SECRET_KEY`
-3. **Abrir un PR** y esperar que **Checks** y **E2E** terminen en verde: GitHub y Vercel solo dejan elegir checks que ya corrieron alguna vez.
-4. **Ruleset en GitHub** (repo → Settings → Rules → Rulesets → New branch ruleset): apuntar a la rama por defecto, activar *Require a pull request before merging* y *Require status checks to pass*, y agregar `Checks` y `E2E`.
-5. **Deployment Checks en Vercel** (Project → Settings → Deployment Checks, [docs](https://vercel.com/docs/deployment-checks)): agregar `Checks` y `E2E`.
+1. **Secretos en GitHub** (repo → Settings → Secrets and variables → Actions → New repository secret). Los mismos valores que `.env.local` y `.env.e2e.local`:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+   - `SUPABASE_SECRET_KEY`
+2. **Abrir un PR** y esperar que **Checks** y **E2E** terminen en verde: GitHub y Vercel solo dejan elegir checks que ya corrieron alguna vez.
+3. **Ruleset en GitHub** (repo → Settings → Rules → Rulesets → New branch ruleset): apuntar a la rama por defecto, activar *Require a pull request before merging* y *Require status checks to pass*, y agregar `Checks` y `E2E`.
+4. **Deployment Checks en Vercel** (Project → Settings → Deployment Checks, [docs](https://vercel.com/docs/deployment-checks)): agregar `Checks` y `E2E`.
+
+### Un solo proyecto de Supabase (por ahora)
+
+CI usa el mismo proyecto que la app: una sola base, las migraciones se aplican una vez. Mientras no haya usuarios reales es lo más simple. Lo que implica:
+
+- Cada corrida crea y borra unas 10 cuentas `wishly-e2e+…@example.com` en ese proyecto. La limpieza solo toca ese prefijo.
+- GitHub guarda la clave secreta del proyecto de verdad: esa clave puede leer y borrar todo. Nunca uses `pull_request_target` en el workflow (le daría los secretos a cualquier fork).
+
+**Cuando haya usuarios reales**, conviene pasar a un proyecto solo para tests:
+1. Crear otro proyecto (el plan gratis permite dos) y correr ahí todas las migraciones de `supabase/migrations/`.
+2. Cambiar los valores de los tres secretos de GitHub por los del proyecto nuevo. El código no cambia.
+3. Desde ese momento, cada migración nueva se aplica en los dos proyectos. Si te olvidás, falla E2E: mejor eso que enterarte en producción.
 
 ### Cuando algo falla
 
