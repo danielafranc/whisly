@@ -68,7 +68,7 @@ src/components/                            generic, domain-free building blocks
                                            TextAreaField, IconButton, IconChip, Orb, Avatar, ProductImage, icons
   brand/                                   BowMark, Wordmark, GiftBox (login illustration), DecorOrb
   navigation/                              TabBar, TabBarLink, tabs.ts
-  layout/                                  ScreenHeader
+  layout/                                  ScreenHeader, ScrollEdge
 
 src/features/<domain>/                     one folder per domain:
   actions.ts ("use server"), schema.ts (Zod), types.ts,
@@ -96,6 +96,7 @@ Rules: a component has one job; anything stateful lives in a hook; pure logic go
 - Login: the UI flow is real; only the `/auth/v1/otp` "send code" request is intercepted (no emails). The code comes from `auth.admin.generateLink` (`email_otp`). Non-auth specs sign in with the magic link (`/auth/confirm?token_hash=...`).
 - `navigator.share`/`canShare`/clipboard are stubbed and logged (`support/device.ts`): assert what would be handed to Instagram/WhatsApp. `/api/metadata` is mocked with `page.route` in the browser; the real scraper is covered by Vitest fixtures.
 - Story/OG images are checked for size and for the product photo (solid `PRODUCT_COLOR` PNG, pixel coverage). They are saved in `test-results/e2e/<test>/` so a human or the agent can look at them.
+- Playwright's headless Chromium doesn't draw `backdrop-filter` like a phone (the bottom scroll edge renders only its tint), so e2e checks the scroll edges by how much they soften text (`sharpness`) and never by blur strength.
 - Test accounts use the `wishly-e2e+` email prefix; cleanup only ever touches that prefix. Select by role/label (accessible names), never by CSS classes.
 - CI (`.github/workflows/ci.yml`): E2E runs against a production build (`npm run build`, then Playwright starts `npm run start` when `CI` is set). For now it uses the app's only Supabase project (no real users yet, one set of migrations): repo secrets `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`. Plan once there are real users: a separate test project, by changing only those secret values (see e2e/README.md). The job names `Checks` and `E2E` are required checks in the GitHub ruleset and in Vercel Deployment Checks: renaming them silently drops the gate. Keep the `pull_request` trigger (never `pull_request_target`, the repo is public).
 
@@ -129,6 +130,7 @@ Rules: a component has one job; anything stateful lives in a hook; pure logic go
 - Components using `usePathname`/`useSearchParams` (TabBar, AddWishSheet) must also be inside Suspense.
 - Mutations: Server Actions + `refresh()` from `next/cache`. "Close the sheet on success" is done inside the `useActionState` callback, not in a `useEffect` (lint rule `react-hooks/set-state-in-effect`).
 - `notFound()` inside a streamed Suspense boundary returns HTTP 200 with the not-found UI (known PPR behavior).
+- On Windows the dev server can miss file changes and keep serving an old compile, even after a restart (Turbopack's disk cache). Stop it, delete `.next` and start again.
 - Bundled Next docs live in `node_modules/next/dist/docs/` — check them before assuming APIs from older versions.
 
 ## Design system: "Pearl glass" (iOS look, soft gradients, little pink)
@@ -138,6 +140,7 @@ Tokens live in `@theme` in `src/app/globals.css`. Reuse tokens and utilities; do
 - Pink is an accent, never a surface: it shows up only as the orb (inside pills, active tab, avatar ring, decor).
 - Building blocks: `PillButton`/`PillLink` (variants dark | light | outline | glass, optional orb at start or end), `PillField`, `TextAreaField`, `IconButton` (needs `label`), `ActionTile` (icon above label, used for Compartir / Historia), `Toast` (top notice above sheets, e.g. "Link copiado"), `Sheet` (floating inset panel, X button, swipe down, Escape, tap outside). Every add/edit/reserve flow is a `Sheet`.
 - Glass is for navigation and summary cards (hero, profile link card), never for list content.
+- Scroll edge effect (iOS 26 "soft" style): `ScrollEdge` at the top and bottom of the dashboard and the shared list. Content blurs and fades into the screen edges (progressive blur = 5 masked `backdrop-filter` layers, 1px to 16px, + a light pearl tint, `scroll-edge` utility; a strong tint paints over the blur and the effect looks like a plain fade). The top edge fades in over the first 40px of scroll (scroll-driven animation; always on where unsupported). Never put opacity, filter or mask on the `.scroll-edge` container: it becomes a backdrop root and the blur stops seeing the page.
 - No secondary/explanatory text in screens: titles and actions only.
 - Inputs are 17px minimum (prevents iOS zoom on focus).
 - Serif (`serif-soft`) only for brand moments: wordmark, empty states, the shared list title. Everything else is SF/Inter.
