@@ -7,6 +7,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/l/[shareId]/story">
   if (!image) return new Response("No encontrada", { status: 404 });
 
   image.headers.set("Content-Disposition", `inline; filename="wishlist-${shareId}.png"`);
-  image.headers.set("Cache-Control", "public, max-age=300");
+  // Each tap on Historia must reflect the list as it is now (deleted and new wishes)
+  image.headers.set("Cache-Control", "no-store");
   return image;
 }
