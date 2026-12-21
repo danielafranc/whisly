@@ -23,6 +23,8 @@ type Spot = "arriba" | "medio" | "abajo";
 async function titleSharpnessAt(page: Page, spot: Spot) {
   for (const { title } of WISHES) {
     const text = page.getByText(title, { exact: true });
+    // React deja la lista un momento en un <div hidden> antes de mostrarla: ahí mide 0×0
+    await expect(text).toBeVisible();
     const placed = await text.evaluate((element, spot) => {
       const box = element.getBoundingClientRect();
       const y = { arriba: 6, medio: (innerHeight - box.height) / 2, abajo: innerHeight - 6 - box.height }[spot];
