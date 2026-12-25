@@ -46,6 +46,11 @@ export function applyMetadata(
   };
 }
 
+// Spaces at the ends don't count: the server trims them, so saving would change nothing
+export function draftChanged(initial: WishDraft, draft: WishDraft) {
+  return (Object.keys(initial) as (keyof WishDraft)[]).some((field) => initial[field].trim() !== draft[field].trim());
+}
+
 /** Qué pasó al leer el link (se guarda; el aviso se calcula con el formulario actual). */
 export type LookupOutcome = { foundTitle: boolean; blocked: boolean };
 

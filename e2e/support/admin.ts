@@ -18,7 +18,15 @@ export type TestUser = Identity & {
   shareId?: string;
 };
 
-export type SeedWish = { title: string; url?: string; image_url?: string; notes?: string };
+export type SeedWish = {
+  title: string;
+  url?: string;
+  image_url?: string;
+  notes?: string;
+  store?: string;
+  price?: number;
+  currency?: string;
+};
 
 let client: SupabaseClient | null = null;
 

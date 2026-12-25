@@ -9,16 +9,10 @@ import { reservationState } from "../lib/reservation-state";
 import { GiverNameForm } from "./giver-name-form";
 import { MyReservationCard } from "./my-reservation-card";
 
-type ReserveFlowProps = {
-  item: SharedItem;
-  /** Arranca pidiendo el nombre (cuando se tocó "Lo regalo yo" en la fila). */
-  startReserving: boolean;
-};
-
 /** Reserva de un deseo según su estado: reservar, ya reservado o reservado por mí. */
-export function ReserveFlow({ item, startReserving }: ReserveFlowProps) {
+export function ReserveFlow({ item }: { item: SharedItem }) {
   const { token, busy, error, reserve, undo } = useReservation(item.id);
-  const [askingName, setAskingName] = useState(startReserving);
+  const [askingName, setAskingName] = useState(false);
   const state = reservationState(item, Boolean(token));
 
   if (state === "hidden") return null;

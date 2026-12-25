@@ -23,10 +23,10 @@ export function EditWishForm({ wish, onSaved }: { wish: Wish; onSaved: () => voi
       <WishFormFields
         initial={draftFromWish(wish)}
         seed={wish.id}
-        footer={(busy) => (
+        footer={({ busy, changed }) => (
           <>
             <FormError message={state?.error} />
-            <SubmitButton size="lg" block disabled={busy} orb={<Check size={20} strokeWidth={2.2} />}>
+            <SubmitButton size="lg" block disabled={busy || !changed} orb={<Check size={20} strokeWidth={2.2} />}>
               Guardar
             </SubmitButton>
           </>

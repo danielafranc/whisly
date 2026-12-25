@@ -6,6 +6,7 @@ Prueban la app de verdad, en un teléfono emulado (Chromium, Pixel 7), contra la
 |---|---|
 | `journey.spec.ts` | El recorrido completo: Sofi (cuenta nueva) entra con el código del mail, elige su @usuario, agrega un producto pegando el link y subiendo una foto, lo comparte, crea la imagen para la historia de Instagram (se revisa que sea 1080×1920 y que tenga la foto), una invitada sin cuenta y Lucas (otra cuenta) abren su link y ven el producto. También revisa la vista previa del link (WhatsApp, mensajes). |
 | `auth.spec.ts` | Pantallas privadas → login con `?next=`, código correcto/incorrecto, link mágico válido/inválido, cerrar sesión |
+| `card.spec.ts` | El diseño de la tarjeta en "Mis deseos" y en la lista compartida: foto a tarjeta completa (4:5), panel de vidrio con tienda, nombre y precio, sin botones, y "Sin foto" cuando no hay imagen. Guarda capturas de ambas pantallas |
 | `wishes.spec.ts` | Editar y borrar un deseo |
 | `reservations.spec.ts` | Reservas: otros invitados ven "Reservado", **la dueña no ve nada**, la reserva queda en la cuenta de quien regala, deshacer; reserva sin cuenta |
 | `share.spec.ts` | "Historia" descarga la imagen si el navegador no comparte archivos; 404 de una lista que no existe |

@@ -82,6 +82,8 @@ test("de punta a punta: ingresar, agregar un deseo, compartirlo en Instagram y q
     const card = page.getByRole("button", { name: product.title });
     await expect(card).toBeVisible();
     await expect(card.locator("img")).toHaveAttribute("src", photoUrl);
+    await expect(card.getByText("Zara", { exact: true })).toBeVisible();
+    await expect(card.getByText("$ 89.999", { exact: true })).toBeVisible();
     await expect(page.getByText("deseo", { exact: true })).toBeVisible(); // "1 deseo"
   });
 
@@ -151,9 +153,9 @@ test("de punta a punta: ingresar, agregar un deseo, compartirlo en Instagram y q
     await expect(guest.getByText(`@${owner.username}`, { exact: true })).toBeVisible();
     await expect(guest.getByText("Así ven tu lista")).toHaveCount(0);
 
-    const row = guest.getByRole("listitem").filter({ hasText: product.title });
-    await expect(row.getByRole("button", { name: "Lo regalo yo" })).toBeVisible();
-    const photo = row.locator("img");
+    const card = guest.getByRole("listitem").filter({ hasText: product.title });
+    await expect(card.getByText("$ 89.999", { exact: true })).toBeVisible();
+    const photo = card.locator("img");
     await expect(photo).toHaveAttribute("src", photoUrl);
     await expect
       .poll(() => photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), {
@@ -161,9 +163,11 @@ test("de punta a punta: ingresar, agregar un deseo, compartirlo en Instagram y q
       })
       .toBe(true);
 
-    await row.getByRole("button", { name: product.title }).click();
+    await card.getByRole("button", { name: product.title }).click();
     const detail = guest.getByRole("dialog", { name: "Deseo" });
     await expect(detail.getByText(product.notes)).toBeVisible();
+    await expect(detail.getByText("$ 89.999", { exact: true })).toBeVisible();
+    await expect(detail.getByRole("button", { name: "Lo regalo yo" })).toBeVisible();
     await expect(detail.getByRole("link", { name: "Ver en Zara" })).toHaveAttribute("href", PRODUCT_URL);
   });
 
@@ -193,8 +197,9 @@ test("de punta a punta: ingresar, agregar un deseo, compartirlo en Instagram y q
     await expect(friendPhone.getByRole("heading", { level: 1, name: owner.displayName })).toBeVisible();
     await expect(friendPhone.getByText("Así ven tu lista")).toHaveCount(0);
 
-    const row = friendPhone.getByRole("listitem").filter({ hasText: product.title });
-    await expect(row.locator("img")).toHaveAttribute("src", photoUrl);
-    await expect(row.getByRole("button", { name: "Lo regalo yo" })).toBeVisible();
+    const card = friendPhone.getByRole("listitem").filter({ hasText: product.title });
+    await expect(card.locator("img")).toHaveAttribute("src", photoUrl);
+    await card.getByRole("button", { name: product.title }).click();
+    await expect(friendPhone.getByRole("dialog", { name: "Deseo" }).getByRole("button", { name: "Lo regalo yo" })).toBeVisible();
   });
 });

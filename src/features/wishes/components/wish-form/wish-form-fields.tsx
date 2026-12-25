@@ -2,6 +2,7 @@
 
 import { TextAreaField } from "@/components/ui/text-area-field";
 import { useWishDraft } from "../../hooks/use-wish-draft";
+import { draftChanged } from "../../lib/draft";
 import type { WishDraft } from "../../types";
 import { LinkField } from "./link-field";
 import { WishPreview } from "./wish-preview";
@@ -9,8 +10,11 @@ import { WishPreview } from "./wish-preview";
 type WishFormFieldsProps = {
   initial: WishDraft;
   seed: string;
-  /** Pie del formulario (error + botón). Recibe `busy` para no guardar mientras se lee el link o sube la foto. */
-  footer: (busy: boolean) => React.ReactNode;
+  /**
+   * Form footer (error + button). `busy`: reading the link or uploading the
+   * photo. `changed`: the form differs from `initial`.
+   */
+  footer: (state: { busy: boolean; changed: boolean }) => React.ReactNode;
 };
 
 /**
@@ -53,7 +57,7 @@ export function WishFormFields({ initial, seed, footer }: WishFormFieldsProps) {
       <input type="hidden" name="currency" value={draft.currency} />
       <input type="hidden" name="store" value={draft.store} />
 
-      {footer(busy)}
+      {footer({ busy, changed: draftChanged(initial, draft) })}
     </div>
   );
 }

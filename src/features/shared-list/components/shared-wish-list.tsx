@@ -3,33 +3,26 @@
 import { useState } from "react";
 import { Sheet } from "@/components/ui/sheet/sheet";
 import type { SharedItem } from "@/lib/types";
-import { SharedWishRow } from "./shared-wish-row";
+import { SharedWishCard } from "./shared-wish-card";
 import { WishDetail } from "./wish-detail";
-
-type Selection = { itemId: string; startReserving: boolean } | null;
 
 /** Lista de deseos compartida + el sheet de detalle del deseo elegido. */
 export function SharedWishList({ items }: { items: SharedItem[] }) {
-  const [selection, setSelection] = useState<Selection>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   // Se busca en cada render: después de reservar, la lista llega actualizada
-  const selected = items.find((item) => item.id === selection?.itemId) ?? null;
+  const selected = items.find((item) => item.id === selectedId) ?? null;
 
   return (
     <>
-      <ul className="card relative rounded-[28px] py-1">
+      <ul className="grid grid-cols-2 gap-3">
         {items.map((item) => (
-          <SharedWishRow
-            key={item.id}
-            item={item}
-            onOpen={() => setSelection({ itemId: item.id, startReserving: false })}
-            onReserve={() => setSelection({ itemId: item.id, startReserving: true })}
-          />
+          <li key={item.id}>
+            <SharedWishCard item={item} onOpen={() => setSelectedId(item.id)} />
+          </li>
         ))}
       </ul>
-      <Sheet open={selected !== null} onClose={() => setSelection(null)} title="Deseo">
-        {selected && (
-          <WishDetail key={selected.id} item={selected} startReserving={selection?.startReserving ?? false} />
-        )}
+      <Sheet open={selected !== null} onClose={() => setSelectedId(null)} title="Deseo">
+        {selected && <WishDetail key={selected.id} item={selected} />}
       </Sheet>
     </>
   );
