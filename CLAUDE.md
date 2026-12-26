@@ -38,6 +38,8 @@ supabase/migrations/0002_my_reservations.sql  RPC for the "Regalos" tab
 supabase/migrations/0003_wish_photos.sql   public Storage bucket `wish-photos` + policies (write/list/delete only in own `<uid>/` folder)
 supabase/migrations/0004_restrict_my_reservations.sql  revokes anon EXECUTE on my_reservations()
 supabase/migrations/0005_default_list_public.sql  data fix: makes the default list of pre-redesign accounts public
+supabase/migrations/0006_item_limits.sql   anti-bot triggers: 500 items/list, 20 new items/min/owner (hidden `item_rate` table), 10 lists/owner
+load/                                      k6 load test (bot hitting POST /rest/v1/items) + seed script; local Supabase only (load/README.md)
 supabase/tests/rls.test.mjs                DB security tests (add a case for every policy/RPC change)
 e2e/                                       Playwright end-to-end tests (see "E2E tests" below and e2e/README.md)
 .claude/agents/e2e-tester.md               subagent that runs the e2e suite, reviews generated images/screenshots and diagnoses failures
@@ -89,6 +91,7 @@ Rules: a component has one job; anything stateful lives in a hook; pure logic go
 - `get_shared_wishlist` returns `reserved_quantity = null` when the caller is the owner. The UI relies on this.
 - Anonymous givers get a `cancel_token`, stored in localStorage (`wishly:reservations`).
 - All security-definer functions use `set search_path = ''` and explicit grants.
+- Abuse limits live in Postgres triggers (0006), not in Next: a signed-in bot can call PostgREST directly. They apply only when `auth.uid()` owns the list (others get the RLS error; service role skips them). `item_rate` has RLS on and no grants for anon/authenticated. `addWish` maps `item_limit`/`rate_limited` via `features/wishes/lib/wish-errors.ts`.
 - `/api/metadata` requires auth (otherwise it is an open proxy). Any server-side fetch of user-supplied URLs must go through `safeFetch`.
 - `safeFetch` decides with `isPublicIP` (`src/lib/public-ip.ts`), which compares bits with `net.BlockList`. Never match IPs as text: `new URL()` rewrites `[::ffff:127.0.0.1]` to `[::ffff:7f00:1]`, which slipped past the old regex. IPv6 is an allowlist (global unicast `2000::/3` only), so every IPv4-inside-IPv6 form (mapped, compatible, NAT64, 6to4, Teredo) is rejected.
 
@@ -161,7 +164,7 @@ Tokens live in `@theme` in `src/app/globals.css`. Reuse tokens and utilities; do
 Priority, quantity, occasion, event date, list visibility and bio. Deleted routes: `/dashboard/lists/[id]`, `/dashboard/gifts` (the "Regalos" tab and `features/gifts`; the `my_reservations()` RPC still exists).
 
 ## Setup status
-- Supabase project `whisly` (ref `pwshqxoxywovjkrxzvso`, us-east-1) is connected in `.env.local`. 0001/0002 were run in the SQL Editor, so they don't appear in the migration history; 0003 (`wish_photos`) and 0004 (`restrict_my_reservations`) were applied through the Supabase MCP on 2026-12-17. 0005 (`default_list_public`) was applied the same way on 2026-12-18. Setup steps for a new project are in README.md (run the migrations in order, add `{{ .Token }}` to the Magic Link email template, set URL config, fill `.env.local`).
+- Supabase project `whisly` (ref `pwshqxoxywovjkrxzvso`, us-east-1) is connected in `.env.local`. 0001/0002 were run in the SQL Editor, so they don't appear in the migration history; 0003 (`wish_photos`) and 0004 (`restrict_my_reservations`) were applied through the Supabase MCP on 2026-12-17. 0005 (`default_list_public`) was applied the same way on 2026-12-18, and 0006 (`item_limits`) on 2026-12-26. Setup steps for a new project are in README.md (run the migrations in order, add `{{ .Token }}` to the Magic Link email template, set URL config, fill `.env.local`).
 - Supabase grants EXECUTE on every new `public` function to `anon`/`authenticated`/`service_role` (default privileges), so `revoke ... from public` does NOT close a function to anon: revoke from `anon` explicitly. `test:db` mirrors these default privileges and has a guard: only `get_shared_wishlist`, `reserve_item` and `cancel_reservation` may be SECURITY DEFINER + executable by anon. A new anon RPC must be added to `ANON_RPCS` on purpose.
 - Only tested against a mocked Supabase API plus PGlite for SQL.
 
