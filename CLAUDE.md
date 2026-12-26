@@ -65,7 +65,8 @@ src/app/                                   routes only: thin pages that compose 
 
 src/components/                            generic, domain-free building blocks
   ui/                                      pill/ (PillButton, PillLink), sheet/ (Sheet + hooks), PillField,
-                                           TextAreaField, IconButton, IconChip, Orb, Avatar, ProductImage, icons
+                                           TextAreaField, IconButton, IconChip, Orb, Avatar, ProductImage,
+                                           ProductCard, icons
   brand/                                   BowMark, Wordmark, GiftBox (login illustration), DecorOrb
   navigation/                              TabBar, TabBarLink, tabs.ts
   layout/                                  ScreenHeader, ScrollEdge
@@ -139,7 +140,8 @@ Tokens live in `@theme` in `src/app/globals.css`. Reuse tokens and utilities; do
 - Utilities: `large-title`, `serif-soft`, `glass` (light frosted card), `glass-night` (tab bar), `card`, `lift`, `bg-orb`, `bg-orb-decor`, `tone-{lilac,sky,peach,blush}` (pastel fills picked by `toneFor(seed)`), `pressable` (tap bounce), `pill-field`, `bare-input`, `skeleton`.
 - Pink is an accent, never a surface: it shows up only as the orb (inside pills, active tab, avatar ring, decor).
 - Building blocks: `PillButton`/`PillLink` (variants dark | light | outline | glass, optional orb at start or end), `PillField`, `TextAreaField`, `IconButton` (needs `label`), `ActionTile` (icon above label, used for Compartir / Historia), `Toast` (top notice above sheets, e.g. "Link copiado"), `Sheet` (floating inset panel, X button, swipe down, Escape, tap outside). Every add/edit/reserve flow is a `Sheet`.
-- Glass is for navigation and summary cards (hero, profile link card), never for list content.
+- `ProductCard` is the wish card in "Mis deseos" and on the shared list (2-column grid): the photo fills a 4:5 card (`object-cover`) with a frosted glass panel at the bottom holding store (small caps) / title (2 lines) / price (`formatPrice`, built by hand instead of `Intl` so server and browsers render the same string). The price comes only from the store (not editable); the shared list's "Deseo" sheet shows it under the name. No photo → pastel tone + gift icon + "Sin foto". No buttons on the card: tapping opens the sheet, and guests reserve from there. On the shared list, reserved wishes are dimmed with a "Reservado" / "Lo regalás vos" chip.
+- Glass is for navigation, summary cards (hero, profile link card) and the `ProductCard` info panel; no other list content.
 - Scroll edge effect (iOS 26 "soft" style): `ScrollEdge` at the top and bottom of the dashboard and the shared list. Content blurs and fades into the screen edges (progressive blur = 5 masked `backdrop-filter` layers, 1px to 16px, + a light pearl tint, `scroll-edge` utility; a strong tint paints over the blur and the effect looks like a plain fade). The top edge fades in over the first 40px of scroll (scroll-driven animation; always on where unsupported). Never put opacity, filter or mask on the `.scroll-edge` container: it becomes a backdrop root and the blur stops seeing the page.
 - No secondary/explanatory text in screens: titles and actions only.
 - Inputs are 17px minimum (prevents iOS zoom on focus).

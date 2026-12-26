@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { ProductCard } from "@/components/ui/product-card";
 import type { Wish } from "../types";
 import { EditWishSheet } from "./edit-wish/edit-wish-sheet";
-import { WishCard } from "./wish-card";
 
 /** Grilla de "Mis deseos" (2 columnas). Tocar un deseo abre su edición. */
 export function WishGrid({ wishes }: { wishes: Wish[] }) {
@@ -16,7 +16,7 @@ export function WishGrid({ wishes }: { wishes: Wish[] }) {
       <ul className="grid grid-cols-2 gap-3">
         {wishes.map((wish) => (
           <li key={wish.id}>
-            <WishCard wish={wish} onSelect={() => setSelectedId(wish.id)} />
+            <ProductCard product={wish} onSelect={() => setSelectedId(wish.id)} />
           </li>
         ))}
       </ul>

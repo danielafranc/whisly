@@ -18,6 +18,17 @@ export function pluralize(count: number, singular: string, plural = `${singular}
   return count === 1 ? singular : plural;
 }
 
+const CURRENCY_SYMBOLS: Record<string, string> = { ARS: "$", USD: "US$", EUR: "€" };
+
+// Not Intl.NumberFormat: Node and each browser format some currencies and 4-digit numbers differently, which breaks hydration
+export function formatPrice(price: number | null, currency: string | null) {
+  if (price == null) return null;
+  const [whole, cents] = price.toFixed(Number.isInteger(price) ? 0 : 2).split(".");
+  const amount = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (cents ? `,${cents}` : "");
+  const symbol = currency ? (CURRENCY_SYMBOLS[currency] ?? currency) : "$";
+  return `${symbol}\u00a0${amount}`;
+}
+
 export const USERNAME_RE = /^[a-z0-9_.]{3,30}$/;
 
 /** share_id de las listas: 12 caracteres hexadecimales. */

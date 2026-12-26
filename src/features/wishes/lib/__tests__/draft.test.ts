@@ -1,5 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { applyMetadata, draftFromWish, EMPTY_DRAFT, extractUrl, lookupNotice, normalizeUrl } from "../draft";
+import {
+  applyMetadata,
+  draftChanged,
+  draftFromWish,
+  EMPTY_DRAFT,
+  extractUrl,
+  lookupNotice,
+  normalizeUrl,
+} from "../draft";
+
+describe("draftChanged", () => {
+  const initial = { ...EMPTY_DRAFT, title: "Vela", notes: "Vainilla", price: "1200" };
+
+  it("sin cambios: recién abierto o si se deshizo lo que se escribió", () => {
+    expect(draftChanged(initial, { ...initial })).toBe(false);
+    expect(draftChanged(initial, { ...initial, title: "Vela " })).toBe(false);
+  });
+
+  it("cualquier campo distinto cuenta como cambio", () => {
+    expect(draftChanged(initial, { ...initial, title: "Vela de soja" })).toBe(true);
+    expect(draftChanged(initial, { ...initial, notes: "" })).toBe(true);
+    expect(draftChanged(initial, { ...initial, image_url: "https://x.com/a.jpg" })).toBe(true);
+    expect(draftChanged(initial, { ...initial, price: "1500" })).toBe(true);
+  });
+});
 
 describe("extractUrl", () => {
   it("encuentra el link dentro de un texto compartido desde una app", () => {

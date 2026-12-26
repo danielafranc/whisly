@@ -23,7 +23,7 @@ export function AddWishForm({ onAdded }: { onAdded: () => void }) {
       <WishFormFields
         initial={EMPTY_DRAFT}
         seed="new-wish"
-        footer={(busy) => (
+        footer={({ busy }) => (
           <>
             <FormError message={state?.error} />
             <SubmitButton

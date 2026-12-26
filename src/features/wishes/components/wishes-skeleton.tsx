@@ -5,7 +5,7 @@ export function WishesSkeleton() {
       <div className="skeleton h-[88px] rounded-[32px]" />
       <div className="grid grid-cols-2 gap-3">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="skeleton h-[222px] rounded-[26px]" />
+          <div key={i} className="skeleton aspect-4/5 rounded-[26px]" />
         ))}
       </div>
     </div>
