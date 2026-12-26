@@ -7,6 +7,7 @@ import type { ActionState } from "@/lib/types";
 import { firstError } from "@/lib/validation";
 import { getOrCreateDefaultWishlist } from "./data/default-wishlist";
 import { ownPhotoPath, PHOTO_BUCKET } from "./lib/photo";
+import { addWishErrorMessage } from "./lib/wish-errors";
 import { wishIdSchema, wishSchema } from "./schema";
 
 type Supabase = Awaited<ReturnType<typeof requireUser>>["supabase"];
@@ -36,8 +37,8 @@ export async function addWish(_: ActionState, formData: FormData): Promise<Actio
       .from("items")
       .insert({ wishlist_id: wishlist.id, ...parsed.data, position: Math.floor(Date.now() / 1000) });
     if (error) throw error;
-  } catch {
-    return { error: "No pudimos agregar tu deseo. Probá de nuevo." };
+  } catch (err) {
+    return { error: addWishErrorMessage((err as { message?: string } | null)?.message) };
   }
 
   refresh();

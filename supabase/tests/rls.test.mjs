@@ -184,5 +184,44 @@ ok(JSON.stringify(await visibilities(D)) === JSON.stringify(["private", "unliste
 const listsA = (await db.query(`select id, visibility from wishlists where owner_id = $1`, [A])).rows;
 ok(listsA.find((l) => l.id === unlisted.id)?.visibility === "unlisted", "0005: no toca a quien ya tiene una lista pública");
 
+// Límites contra bots (0006)
+const E = "00000000-0000-0000-0000-00000000000e"; // bot que agrega rápido
+const F = "00000000-0000-0000-0000-00000000000f"; // lista llena
+await db.exec(`
+  insert into auth.users values ('${E}'), ('${F}');
+  insert into profiles (id, username, display_name) values ('${E}', 'apurada', 'Bot'), ('${F}', 'llena', 'Llena');
+`);
+const listE = (await as(E, () => db.query(`insert into wishlists (owner_id, title) values ($1, 'Rápida') returning id`, [E]))).rows[0].id;
+const listF = (await as(F, () => db.query(`insert into wishlists (owner_id, title) values ($1, 'Llena') returning id`, [F]))).rows[0].id;
+const addItems = (uid, list, n = 1) =>
+  as(uid, () => db.query(`insert into items (wishlist_id, title) select $1, 'Deseo ' || g from generate_series(1, $2::int) g`, [list, n]));
+const countItems = async (list) => (await db.query(`select count(*)::int as n from items where wishlist_id = $1`, [list])).rows[0].n;
+
+await addItems(E, listE, 20);
+ok((await countItems(listE)) === 20, "límite por minuto: entran 20 deseos seguidos");
+ok(await expectError(addItems(E, listE), "rate_limited"), "límite por minuto: el 21 se rechaza");
+ok((await countItems(listE)) === 20, "límite por minuto: el rechazado no queda guardado");
+await as(E, () => db.query(`delete from items where wishlist_id = $1`, [listE]));
+ok(await expectError(addItems(E, listE), "rate_limited"), "límite por minuto: borrar y volver a agregar no lo esquiva");
+ok(await expectError(as(E, () => db.query(`insert into items (wishlist_id, title, created_at) values ($1, 'Viejo', '2001-01-01')`, [listE])), "rate_limited"), "límite por minuto: mandar created_at viejo no lo esquiva");
+ok(await expectError(as(E, () => db.query(`select * from item_rate`)), "permission denied"), "item_rate no se lee por la API");
+ok(await expectError(as(E, () => db.query(`delete from item_rate`)), "permission denied"), "item_rate no se borra por la API");
+ok(await expectError(as(null, () => db.query(`select * from item_rate`)), "permission denied"), "anon no ve item_rate");
+await db.query(`update item_rate set window_start = window_start - interval '1 minute' where owner_id = $1`, [E]);
+await addItems(E, listE);
+ok((await countItems(listE)) === 1, "límite por minuto: al minuto siguiente se puede agregar de nuevo");
+
+await db.query(`insert into items (wishlist_id, title) select $1, 'Seed ' || g from generate_series(1, 499) g`, [listF]);
+ok((await countItems(listF)) === 499, "la clave secreta (sin auth.uid) no tiene límites");
+await addItems(F, listF);
+ok((await countItems(listF)) === 500, "tope por lista: el deseo 500 entra");
+ok(await expectError(addItems(F, listF), "item_limit"), "tope por lista: el 501 se rechaza");
+ok(await expectError(addItems(B, listF), "row-level security"), "en lista ajena llena decide RLS (no se filtra que está llena)");
+
+await as(E, () => db.query(`insert into wishlists (owner_id, title) select $1, 'Lista ' || g from generate_series(1, 9) g`, [E]));
+ok((await db.query(`select count(*)::int as n from wishlists where owner_id = $1`, [E])).rows[0].n === 10, "tope de listas: entran 10");
+ok(await expectError(as(E, () => db.query(`insert into wishlists (owner_id, title) values ($1, 'Once')`, [E])), "wishlist_limit"), "tope de listas: la 11 se rechaza");
+ok(await expectError(as(B, () => db.query(`insert into wishlists (owner_id, title) values ($1, 'Ajena')`, [E])), "row-level security"), "lista a nombre de otra: decide RLS");
+
 console.log(failures ? `\n${failures} FALLAS` : "\nTodo OK");
 process.exit(failures ? 1 : 0);

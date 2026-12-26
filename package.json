@@ -7,11 +7,14 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:db": "node supabase/tests/rls.test.mjs supabase/migrations/0001_init.sql supabase/migrations/0002_my_reservations.sql supabase/migrations/0003_wish_photos.sql supabase/migrations/0004_restrict_my_reservations.sql supabase/migrations/0005_default_list_public.sql",
+    "test:db": "node supabase/tests/rls.test.mjs supabase/migrations/0001_init.sql supabase/migrations/0002_my_reservations.sql supabase/migrations/0003_wish_photos.sql supabase/migrations/0004_restrict_my_reservations.sql supabase/migrations/0005_default_list_public.sql supabase/migrations/0006_item_limits.sql",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:e2e:report": "playwright show-report"
+    "test:e2e:report": "playwright show-report",
+    "load:seed": "node load/seed.mjs",
+    "load:wishes": "k6 run load/add-wish.k6.js",
+    "load:cleanup": "node load/seed.mjs --cleanup"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.0",
